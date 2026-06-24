@@ -1,0 +1,444 @@
+{
+  "as_of": "2026-06-24T14:22:03.213936+00:00",
+  "note": "locked 2026-06-24",
+  "games": [
+    {
+      "home": "Switzerland",
+      "away": "Canada",
+      "venue": "Vancouver",
+      "model": {
+        "home": 0.485,
+        "draw": 0.275,
+        "away": 0.24
+      },
+      "market": {
+        "home": 0.405,
+        "draw": 0.315,
+        "away": 0.295
+      },
+      "buys": [
+        {
+          "mkt": "1x2",
+          "side": "home",
+          "line": null,
+          "model": 0.485,
+          "mktprice": 0.405,
+          "edge": 0.08,
+          "conf": 1.0,
+          "stake": 3.36
+        },
+        {
+          "mkt": "handicap",
+          "side": "home",
+          "line": -1.5,
+          "model": 0.248,
+          "mktprice": 0.185,
+          "edge": 0.063,
+          "conf": 0.74,
+          "stake": 1.43
+        },
+        {
+          "mkt": "handicap",
+          "side": "home",
+          "line": -2.5,
+          "model": 0.099,
+          "mktprice": 0.065,
+          "edge": 0.034,
+          "conf": 0.3,
+          "stake": 0.27
+        },
+        {
+          "mkt": "correct_score",
+          "side": "3-0",
+          "line": null,
+          "model": 0.047,
+          "mktprice": 0.03,
+          "edge": 0.017,
+          "conf": 0.12,
+          "stake": 0.05
+        },
+        {
+          "mkt": "correct_score",
+          "side": "2-0",
+          "line": null,
+          "model": 0.095,
+          "mktprice": 0.08,
+          "edge": 0.015,
+          "conf": 0.13,
+          "stake": 0.05
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 0.5,
+          "model": 0.908,
+          "mktprice": 0.905,
+          "edge": 0.003,
+          "conf": 0.6,
+          "stake": 0.46
+        },
+        {
+          "mkt": "correct_score",
+          "side": "1-0",
+          "line": null,
+          "model": 0.12,
+          "mktprice": 0.11,
+          "edge": 0.01,
+          "conf": 0.18,
+          "stake": 0.05
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 2.5,
+          "model": 0.447,
+          "mktprice": 0.445,
+          "edge": 0.002,
+          "conf": 0.6,
+          "stake": 0.06
+        }
+      ]
+    },
+    {
+      "home": "Bosnia-Herzegovina",
+      "away": "Qatar",
+      "venue": "Seattle",
+      "model": {
+        "home": 0.516,
+        "draw": 0.254,
+        "away": 0.23
+      },
+      "market": {
+        "home": 0.705,
+        "draw": 0.185,
+        "away": 0.115
+      },
+      "buys": [
+        {
+          "mkt": "1x2",
+          "side": "away",
+          "line": null,
+          "model": 0.23,
+          "mktprice": 0.115,
+          "edge": 0.115,
+          "conf": 0.46,
+          "stake": 1.49
+        },
+        {
+          "mkt": "1x2",
+          "side": "draw",
+          "line": null,
+          "model": 0.254,
+          "mktprice": 0.185,
+          "edge": 0.069,
+          "conf": 0.74,
+          "stake": 1.58
+        },
+        {
+          "mkt": "handicap",
+          "side": "away",
+          "line": 1.5,
+          "model": 0.087,
+          "mktprice": 0.035,
+          "edge": 0.052,
+          "conf": 0.3,
+          "stake": 0.4
+        },
+        {
+          "mkt": "btts",
+          "side": "yes",
+          "line": null,
+          "model": 0.537,
+          "mktprice": 0.525,
+          "edge": 0.012,
+          "conf": 0.6,
+          "stake": 0.38
+        },
+        {
+          "mkt": "correct_score",
+          "side": "1-1",
+          "line": null,
+          "model": 0.121,
+          "mktprice": 0.09,
+          "edge": 0.031,
+          "conf": 0.14,
+          "stake": 0.12
+        },
+        {
+          "mkt": "correct_score",
+          "side": "0-1",
+          "line": null,
+          "model": 0.061,
+          "mktprice": 0.04,
+          "edge": 0.021,
+          "conf": 0.12,
+          "stake": 0.07
+        },
+        {
+          "mkt": "correct_score",
+          "side": "0-0",
+          "line": null,
+          "model": 0.071,
+          "mktprice": 0.05,
+          "edge": 0.021,
+          "conf": 0.12,
+          "stake": 0.07
+        },
+        {
+          "mkt": "correct_score",
+          "side": "1-2",
+          "line": null,
+          "model": 0.06,
+          "mktprice": 0.04,
+          "edge": 0.02,
+          "conf": 0.12,
+          "stake": 0.06
+        },
+        {
+          "mkt": "correct_score",
+          "side": "0-2",
+          "line": null,
+          "model": 0.036,
+          "mktprice": 0.02,
+          "edge": 0.016,
+          "conf": 0.12,
+          "stake": 0.05
+        },
+        {
+          "mkt": "correct_score",
+          "side": "2-2",
+          "line": null,
+          "model": 0.051,
+          "mktprice": 0.04,
+          "edge": 0.011,
+          "conf": 0.12,
+          "stake": 0.03
+        },
+        {
+          "mkt": "correct_score",
+          "side": "1-3",
+          "line": null,
+          "model": 0.021,
+          "mktprice": 0.02,
+          "edge": 0.001,
+          "conf": 0.12,
+          "stake": 0.0
+        }
+      ]
+    },
+    {
+      "home": "Scotland",
+      "away": "Brazil",
+      "venue": "Miami (Miami Gardens)",
+      "model": {
+        "home": 0.116,
+        "draw": 0.195,
+        "away": 0.689
+      },
+      "market": {
+        "home": 0.095,
+        "draw": 0.175,
+        "away": 0.745
+      },
+      "buys": [
+        {
+          "mkt": "btts",
+          "side": "yes",
+          "line": null,
+          "model": 0.487,
+          "mktprice": 0.405,
+          "edge": 0.082,
+          "conf": 0.6,
+          "stake": 2.08
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 3.5,
+          "model": 0.345,
+          "mktprice": 0.305,
+          "edge": 0.04,
+          "conf": 0.6,
+          "stake": 0.87
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 2.5,
+          "model": 0.569,
+          "mktprice": 0.535,
+          "edge": 0.034,
+          "conf": 0.6,
+          "stake": 1.11
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 1.5,
+          "model": 0.801,
+          "mktprice": 0.775,
+          "edge": 0.026,
+          "conf": 0.6,
+          "stake": 1.73
+        },
+        {
+          "mkt": "1x2",
+          "side": "draw",
+          "line": null,
+          "model": 0.195,
+          "mktprice": 0.175,
+          "edge": 0.02,
+          "conf": 0.7,
+          "stake": 0.43
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 4.5,
+          "model": 0.179,
+          "mktprice": 0.145,
+          "edge": 0.034,
+          "conf": 0.35,
+          "stake": 0.35
+        },
+        {
+          "mkt": "1x2",
+          "side": "home",
+          "line": null,
+          "model": 0.116,
+          "mktprice": 0.095,
+          "edge": 0.021,
+          "conf": 0.38,
+          "stake": 0.22
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 0.5,
+          "model": 0.944,
+          "mktprice": 0.935,
+          "edge": 0.009,
+          "conf": 0.6,
+          "stake": 1.97
+        },
+        {
+          "mkt": "handicap",
+          "side": "home",
+          "line": -1.5,
+          "model": 0.035,
+          "mktprice": 0.025,
+          "edge": 0.01,
+          "conf": 0.3,
+          "stake": 0.07
+        },
+        {
+          "mkt": "total",
+          "side": "over",
+          "line": 5.5,
+          "model": 0.081,
+          "mktprice": 0.065,
+          "edge": 0.016,
+          "conf": 0.18,
+          "stake": 0.08
+        },
+        {
+          "mkt": "correct_score",
+          "side": "2-1",
+          "line": null,
+          "model": 0.035,
+          "mktprice": 0.02,
+          "edge": 0.015,
+          "conf": 0.12,
+          "stake": 0.04
+        },
+        {
+          "mkt": "correct_score",
+          "side": "2-2",
+          "line": null,
+          "model": 0.038,
+          "mktprice": 0.03,
+          "edge": 0.008,
+          "conf": 0.12,
+          "stake": 0.02
+        },
+        {
+          "mkt": "correct_score",
+          "side": "1-1",
+          "line": null,
+          "model": 0.093,
+          "mktprice": 0.09,
+          "edge": 0.003,
+          "conf": 0.14,
+          "stake": 0.01
+        }
+      ]
+    },
+    {
+      "home": "Morocco",
+      "away": "Haiti",
+      "venue": "Atlanta",
+      "model": {
+        "home": 0.781,
+        "draw": 0.164,
+        "away": 0.055
+      },
+      "market": {
+        "home": 0.825,
+        "draw": 0.125,
+        "away": 0.055
+      },
+      "buys": [
+        {
+          "mkt": "1x2",
+          "side": "draw",
+          "line": null,
+          "model": 0.164,
+          "mktprice": 0.125,
+          "edge": 0.039,
+          "conf": 0.5,
+          "stake": 0.56
+        },
+        {
+          "mkt": "correct_score",
+          "side": "1-0",
+          "line": null,
+          "model": 0.152,
+          "mktprice": 0.11,
+          "edge": 0.042,
+          "conf": 0.18,
+          "stake": 0.21
+        },
+        {
+          "mkt": "correct_score",
+          "side": "0-0",
+          "line": null,
+          "model": 0.074,
+          "mktprice": 0.04,
+          "edge": 0.034,
+          "conf": 0.12,
+          "stake": 0.11
+        },
+        {
+          "mkt": "correct_score",
+          "side": "2-0",
+          "line": null,
+          "model": 0.173,
+          "mktprice": 0.16,
+          "edge": 0.013,
+          "conf": 0.26,
+          "stake": 0.1
+        },
+        {
+          "mkt": "correct_score",
+          "side": "1-1",
+          "line": null,
+          "model": 0.072,
+          "mktprice": 0.06,
+          "edge": 0.012,
+          "conf": 0.12,
+          "stake": 0.04
+        }
+      ]
+    }
+  ]
+}
