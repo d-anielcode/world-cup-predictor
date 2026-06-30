@@ -65,7 +65,7 @@ Stack: Python 3.11 (sync), numpy/scipy, SQLite, httpx. No LLM or API key require
 ## Data sources
 
 - [openfootball/worldcup](https://github.com/openfootball/worldcup) — historical results (CC0)
-- [worldcupjson.net](https://worldcupjson.net) — live tournament data
+- [openfootball/worldcup.json](https://github.com/openfootball/worldcup.json) — live tournament fixtures & results (CC0, no key)
 - International Elo ratings (prior) · Open-Meteo (weather, no key)
 
 ## Scope & limits
