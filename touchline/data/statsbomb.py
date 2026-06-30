@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+import json
+import time
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
+
+import httpx
 
 # StatsBomb shot outcomes counted as "on target". "Blocked" (by a defender) and
 # "Off T"/"Post"/"Wayward" are off target; "Saved Off Target" is deliberately excluded.
@@ -42,3 +47,67 @@ def aggregate_match(events: list[dict], home_team: str, away_team: str) -> dict[
             if ((e.get("shot") or {}).get("outcome") or {}).get("name") in ON_TARGET:
                 counts[team]["sot"] += 1
     return counts
+
+
+BASE_URL = "https://raw.githubusercontent.com/statsbomb/open-data/master/data"
+WC_COMPETITION_ID = 43
+# StatsBomb season_id -> calendar year for the Men's World Cup (competition 43).
+WC_SEASONS = {3: 2018, 106: 2022}
+
+
+def parse_match_meta(m: dict) -> tuple[int, date, str, str, int, int]:
+    """(match_id, date, home, away, home_goals, away_goals) from a StatsBomb match dict."""
+    return (
+        int(m["match_id"]),
+        date.fromisoformat(m["match_date"]),
+        m["home_team"]["home_team_name"],
+        m["away_team"]["away_team_name"],
+        int(m["home_score"]),
+        int(m["away_score"]),
+    )
+
+
+def _cached_json(url: str, cache_file: Path, ttl_seconds: int, client: httpx.Client | None):
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    fresh = cache_file.is_file() and (time.time() - cache_file.stat().st_mtime) < ttl_seconds
+    if fresh:
+        return json.loads(cache_file.read_text(encoding="utf-8"))
+    owns = client is None
+    client = client or httpx.Client(timeout=30.0)
+    try:
+        resp = client.get(url)
+        resp.raise_for_status()
+        cache_file.write_text(resp.text, encoding="utf-8")
+        return resp.json()
+    finally:
+        if owns:
+            client.close()
+
+
+def fetch_matches(season_id: int, cache_dir, client: httpx.Client | None = None) -> list[dict]:
+    cache_dir = Path(cache_dir)
+    url = f"{BASE_URL}/matches/{WC_COMPETITION_ID}/{season_id}.json"
+    return _cached_json(url, cache_dir / f"sb_matches_{season_id}.json", 7 * 86400, client)
+
+
+def fetch_events(match_id: int, cache_dir, client: httpx.Client | None = None) -> list[dict]:
+    cache_dir = Path(cache_dir)
+    url = f"{BASE_URL}/events/{match_id}.json"
+    return _cached_json(url, cache_dir / f"sb_events_{match_id}.json", 30 * 86400, client)
+
+
+def load_wc_counts(cache_dir, seasons: tuple[int, ...] = (3, 106),
+                   client: httpx.Client | None = None) -> list[MatchCounts]:
+    """Load per-match corner/SoT counts for the given World Cup seasons (StatsBomb ids)."""
+    records: list[MatchCounts] = []
+    for season_id in seasons:
+        comp = f"World Cup {WC_SEASONS.get(season_id, season_id)}"
+        for m in fetch_matches(season_id, cache_dir, client):
+            mid, d, home, away, hg, ag = parse_match_meta(m)
+            agg = aggregate_match(fetch_events(mid, cache_dir, client), home, away)
+            records.append(MatchCounts(
+                match_date=d, home_team=home, away_team=away,
+                home_corners=agg[home]["corners"], away_corners=agg[away]["corners"],
+                home_sot=agg[home]["sot"], away_sot=agg[away]["sot"],
+                home_goals=hg, away_goals=ag, competition=comp))
+    return records
