@@ -15,6 +15,7 @@ from touchline.data.kalshi_read import KalshiReadClient
 from touchline.data import kalshi_quotes
 from touchline.data import kalshi_history
 from touchline.data import footballdata
+from touchline.data import statsbomb
 from touchline.data.venues import is_host_country
 from touchline.data.elo import EloTable, load_elo
 from touchline.edge.context import build_context
@@ -28,6 +29,7 @@ from touchline.model.price_fixture import price_fixture
 from touchline.model.factors import FactorContext
 from touchline.model.ratings import Ratings
 from touchline.backtest.market import score_vs_market, score_binary_vs_market
+from touchline.backtest.counts import backtest_counts
 from touchline.models import Match, dedupe_matches
 from touchline.overlay.squad import load_overlay, fixture_multipliers
 from touchline.report.render import render_markdown, render_json
@@ -165,6 +167,14 @@ def main(argv: list[str] | None = None) -> int:
     bt_p.add_argument("--prior-weight", type=float, default=0.05)
     bt_p.add_argument("--calibrate", action="store_true",
                       help="Grid-search half-life x prior-weight")
+    bc_p = sub.add_parser("backtest-counts",
+                          help="Walk-forward corner/SoT over-under backtest on StatsBomb WC data")
+    bc_p.add_argument("--stat", choices=["corners", "sot", "both"], default="both")
+    bc_p.add_argument("--eval-start", default="2022-11-20",
+                      help="Only score matches on/after this ISO date")
+    bc_p.add_argument("--half-life-days", type=float, default=3650.0)
+    bc_p.add_argument("--prior-weight", type=float, default=0.05)
+    bc_p.add_argument("--line", type=float, default=9.5, help="Total over/under line to score")
     args = parser.parse_args(argv)
 
     if args.command == "ingest":
@@ -459,6 +469,24 @@ def main(argv: list[str] | None = None) -> int:
                                out_dir=config.DATA_DIR / "reports")
         print(f"Priced {len(quotes)} Kalshi markets across "
               f"{len({(q.home, q.away) for q in quotes})} matches -> {md_path}")
+        return 0
+
+    if args.command == "backtest-counts":
+        records = statsbomb.load_wc_counts(config.CACHE_DIR)
+        if not records:
+            print("No StatsBomb count records loaded.")
+            return 1
+        stats = ["corners", "sot"] if args.stat == "both" else [args.stat]
+        eval_start = date.fromisoformat(args.eval_start)
+        print(f"Count backtest on {len(records)} WC matches (line {args.line}, "
+              f"eval>={args.eval_start})")
+        print(f"{'stat':8s} {'n':>4s} {'brier':>7s} {'base':>7s} {'cal_gap':>8s}")
+        for stat in stats:
+            res = backtest_counts(records, stat, eval_start=eval_start,
+                                  half_life_days=args.half_life_days,
+                                  prior_weight=args.prior_weight, total_lines=[args.line])
+            print(f"{res.stat:8s} {res.n:4d} {res.total_brier:7.3f} "
+                  f"{res.total_base_brier:7.3f} {res.total_calibration_gap:8.3f}")
         return 0
 
     return 1
