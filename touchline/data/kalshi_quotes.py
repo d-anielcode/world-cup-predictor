@@ -20,14 +20,27 @@ from touchline.edge.quotes import MarketQuoteRow
 # and model entirely. Correct-score IS priceable (it's a cell of the scoreline
 # matrix) but high-variance, so it carries the lowest market trust (see edge.py).
 GAME_SERIES = "KXWCGAME"
+# Knockout-only to-advance market: "<home> vs <away>: To Advance", one contract per
+# side (sub_title "<team> advances"). Two-way (no draw) and self-contained (both team
+# names are in the title), unlike the suffix-joined per-match markets above. Note the
+# per-match winner market (KXWCGAME) settles on "Reg Time" WITH a Tie for knockouts,
+# so it does NOT capture advancement — KXWCADVANCE is the market for that.
+ADVANCE_SERIES = "KXWCADVANCE"
 
 _GAME_TITLE = re.compile(r"^(?P<home>.+?)\s+vs\.?\s+(?P<away>.+?)\s+Winner", re.IGNORECASE)
 _OVER = re.compile(r"over\s+(?P<line>\d+(?:\.\d+)?)\s+goals", re.IGNORECASE)
 _SPREAD = re.compile(r"^(?P<team>.+?)\s+wins by more than\s+(?P<n>\d+(?:\.\d+)?)", re.IGNORECASE)
 _DRAW = {"tie", "draw"}
+# Knockout winner markets settle on the 90-minute result and prefix the side with
+# "Reg Time:" (e.g. "Reg Time: Tie"). The 1X2 model prices exactly the 90-min result,
+# so we strip the prefix and treat these as ordinary 1X2 sides.
+_REG_TIME = re.compile(r"^reg(?:ulation)?\s*time:\s*", re.IGNORECASE)
 # Correct-score titles: "New Zealand wins 3-2" / "Draw 2-2".
 _SCORE_WIN = re.compile(r"^(?P<team>.+?)\s+wins\s+(?P<a>\d+)-(?P<b>\d+)", re.IGNORECASE)
 _SCORE_DRAW = re.compile(r"^draw\s+(?P<n>\d+)-\d+", re.IGNORECASE)
+# To-advance titles: "Netherlands vs Morocco: To Advance"; sub "Netherlands advances".
+_ADVANCE_TITLE = re.compile(r"^(?P<home>.+?)\s+vs\.?\s+(?P<away>.+?):\s*To Advance", re.IGNORECASE)
+_ADVANCES = re.compile(r"\s+advances\b", re.IGNORECASE)
 
 
 def _mid(raw: dict) -> float:
@@ -54,6 +67,7 @@ def parse_game_market(raw: dict) -> MarketQuoteRow | None:
     sub = (raw.get("yes_sub_title") or "").strip()
     if not m or not sub:
         return None
+    sub = _REG_TIME.sub("", sub).strip()  # knockout "Reg Time: <side>" -> "<side>"
     home, away = canonical_team(m.group("home")), canonical_team(m.group("away"))
     if sub.lower() in _DRAW:
         side = "draw"
@@ -127,6 +141,67 @@ def parse_score_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None
         return None
     return MarketQuoteRow(home, away, "correct_score", f"{hg}-{ag}", None,
                           _ask(raw), raw.get("ticker", ""))
+
+
+def parse_advance_market(raw: dict) -> MarketQuoteRow | None:
+    """KXWCADVANCE '<home> vs <away>: To Advance' (sub '<team> advances') -> a
+    to-advance MarketQuoteRow. Two-way knockout market (no draw): side is
+    'home'/'away'. Self-contained — both teams are in the title, so unlike the other
+    per-match markets it needs no suffix-join."""
+    m = _ADVANCE_TITLE.match(raw.get("title", "") or "")
+    sub = (raw.get("yes_sub_title") or "").strip()
+    if not m or not sub:
+        return None
+    home, away = canonical_team(m.group("home")), canonical_team(m.group("away"))
+    who = canonical_team(_ADVANCES.sub("", sub).strip())
+    if who == home:
+        side = "home"
+    elif who == away:
+        side = "away"
+    else:
+        return None
+    return MarketQuoteRow(home, away, "advance", side, None, _mid(raw), raw.get("ticker", ""))
+
+
+def fetch_advance_quotes(client: KalshiReadClient | None = None) -> list[MarketQuoteRow]:
+    """Fetch live KXWCADVANCE (knockout to-advance) markets -> MarketQuoteRows.
+
+    Markets that don't parse or have no price are skipped (far-out knockout markets
+    are often quoted but illiquid, i.e. priced 0)."""
+    owns = client is None
+    client = client or KalshiReadClient()
+    rows: list[MarketQuoteRow] = []
+    try:
+        for raw in client.get_markets(ADVANCE_SERIES):
+            q = parse_advance_market(raw)
+            if q is not None and q.price > 0:
+                rows.append(q)
+    finally:
+        if owns:
+            client.close()
+    return rows
+
+
+def settled_advancers(
+    client: KalshiReadClient | None = None,
+) -> dict[tuple[str, str], str]:
+    """Map (home, away) -> the team that actually advanced, from SETTLED KXWCADVANCE
+    markets (the side whose contract resolved 'yes'). Grades knockout to-advance
+    predictions on the realized outcome regardless of how the 90-min result fell."""
+    owns = client is None
+    client = client or KalshiReadClient()
+    out: dict[tuple[str, str], str] = {}
+    try:
+        for raw in client.get_markets(ADVANCE_SERIES, status="settled"):
+            if raw.get("result") != "yes":
+                continue
+            q = parse_advance_market(raw)
+            if q is not None:
+                out[(q.home, q.away)] = q.home if q.side == "home" else q.away
+    finally:
+        if owns:
+            client.close()
+    return out
 
 
 def fetch_quotes(client: KalshiReadClient | None = None) -> list[MarketQuoteRow]:

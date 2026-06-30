@@ -15,7 +15,10 @@ _EDGE_BUY_THRESHOLD = 0.0  # positive edge => BUY (not a calibration target: any
 # correct_score is the lowest-trust market: exact scorelines are high-variance and
 # the goal model is calibrated for aggregates (1X2/totals), not individual cells.
 _MARKET_TRUST = {"1x2": 1.0, "handicap": 1.0, "total": 0.6, "btts": 0.6,
-                 "correct_score": 0.4}
+                 "correct_score": 0.4,
+                 # Knockout to-advance is a deterministic collapse of the 1X2 (win +
+                 # half the draw), so it inherits 1X2's full trust.
+                 "advance": 1.0}
 _DEFAULT_TRUST = 1.0
 
 

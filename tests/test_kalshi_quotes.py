@@ -34,6 +34,19 @@ def test_parse_game_1x2():
     assert parse_game_market(haiti).side == "away"
 
 
+def test_parse_game_1x2_knockout_reg_time_prefix():
+    # Knockout winner markets settle on the 90-minute result and prefix the side with
+    # "Reg Time:"; the 1X2 parser must strip it and still map to home/draw/away.
+    def mkt(sub):
+        return {"title": "Netherlands vs Morocco Winner?", "yes_sub_title": sub,
+                "yes_bid_dollars": "0.40", "yes_ask_dollars": "0.41", "ticker": "KXWCGAME-X"}
+    assert parse_game_market(mkt("Reg Time: Netherlands")).side == "home"
+    assert parse_game_market(mkt("Reg Time: Tie")).side == "draw"
+    assert parse_game_market(mkt("Reg Time: Morocco")).side == "away"
+    q = parse_game_market(mkt("Reg Time: Netherlands"))
+    assert q.home == "Netherlands" and q.away == "Morocco" and q.market_type == "1x2"
+
+
 def test_parse_total_over():
     q = parse_total_market(TOTAL, "Brazil", "Haiti")
     assert q.market_type == "total" and q.side == "over" and q.line == 2.5
