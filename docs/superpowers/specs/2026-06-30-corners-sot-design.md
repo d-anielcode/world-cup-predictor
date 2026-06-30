@@ -106,7 +106,26 @@ Fit **separately for corners and for SoT** (two independent rating sets).
 - **Older WC seasons** (1958–1990) exist in StatsBomb but with thinner/older event schemas;
   Phase 1 uses 2018+2022 only, with the loader written to accept more seasons later.
 
-## Phase 2 (future spec — needs an API-Football free key)
+## Phase 1 Results (2026-06-30)
+
+Built and tested end-to-end (Tasks 1–6, full suite green). Live backtest on real
+StatsBomb data — 2022 WC scored walk-forward off 2018 + earlier-2022 priors,
+`touchline backtest-counts --stat both --eval-start 2022-11-20`, total line 9.5:
+
+| stat | n | model Brier | base-rate Brier | calibration gap |
+|---|---|---|---|---|
+| corners | 64 | 0.330 | 0.226 | +0.061 |
+| sot | 64 | 0.257 | 0.215 | −0.051 |
+
+**Verdict: the model does NOT beat a naive base rate on WC corner/SoT totals** — its
+confident deviations hurt (corners materially worse; SoT marginally worse). National-team
+corner/SoT totals are not predictable enough from this data to carry an edge. Consistent
+with the "thin fitting sample" risk above (stale 2018 priors for early-2022 games, ~7
+games/team, roster turnover). **Recommendation: do NOT proceed to Phase 2 live betting on
+the expectation of edge.** The engine is sound and reusable if a much broader international
+fitting set later changes the picture; on current evidence, WC corner/SoT betting is a pass.
+
+## Phase 2 (future spec — needs an API-Football free key) — ON HOLD per Phase 1 result
 
 - API-Football (free tier) for **live 2026** + **recent internationals** → fit current
   national-team corner/SoT rates (the breadth Phase 1 lacks).
