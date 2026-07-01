@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import csv
 import io
+import time
 from datetime import datetime
 from pathlib import Path
 
 import httpx
 
+from touchline.data.statsbomb import MatchCounts
 from touchline.models import Match
 
 # football-data.co.uk publishes one CSV per league-season with results AND bookmaker
@@ -81,3 +83,71 @@ def fetch_season(
             if owns:
                 client.close()
     return parse_csv(text, competition=league)
+
+
+def _i(value: str | None) -> int | None:
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_date(value: str | None):
+    value = (value or "").strip()
+    for fmt in ("%d/%m/%Y", "%d/%m/%y"):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def parse_csv_counts(text: str, competition: str) -> list[MatchCounts]:
+    """Parse a football-data.co.uk CSV into MatchCounts: corners (HC/AC), shots on
+    target (HST/AST), shots (HS/AS), goals (FTHG/FTAG). Rows missing any of these
+    counts, the teams, or a parseable date are skipped."""
+    out: list[MatchCounts] = []
+    for r in csv.DictReader(io.StringIO(text)):
+        home, away = (r.get("HomeTeam") or "").strip(), (r.get("AwayTeam") or "").strip()
+        hc, ac = _i(r.get("HC")), _i(r.get("AC"))
+        hst, ast = _i(r.get("HST")), _i(r.get("AST"))
+        hs, as_ = _i(r.get("HS")), _i(r.get("AS"))
+        hg, ag = _i(r.get("FTHG")), _i(r.get("FTAG"))
+        d = _parse_date(r.get("Date"))
+        if not home or not away or d is None or None in (hc, ac, hst, ast, hs, as_, hg, ag):
+            continue
+        out.append(MatchCounts(
+            match_date=d, home_team=home, away_team=away,
+            home_corners=hc, away_corners=ac, home_sot=hst, away_sot=ast,
+            home_goals=hg, away_goals=ag, competition=competition,
+            home_shots=hs, away_shots=as_))
+    return out
+
+
+def load_club_counts(league: str, seasons: list[str], cache_dir,
+                     client: httpx.Client | None = None,
+                     ttl_seconds: int = 86400) -> list[MatchCounts]:
+    """Load per-match corner/SoT/shot counts for a league across seasons (football-data
+    codes, e.g. league='E0', seasons=['2425','2526']). Uses the same cached CSV files
+    as fetch_season (fd_<league>_<season>.csv)."""
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    owns = client is None
+    client = client or httpx.Client(timeout=30.0)
+    out: list[MatchCounts] = []
+    try:
+        for season in seasons:
+            cache_file = cache_dir / f"fd_{league}_{season}.csv"
+            fresh = cache_file.is_file() and (time.time() - cache_file.stat().st_mtime) < ttl_seconds
+            if fresh:
+                text = cache_file.read_text(encoding="utf-8", errors="ignore")
+            else:
+                resp = client.get(f"{BASE_URL}/{season}/{league}.csv")
+                resp.raise_for_status()
+                text = resp.text
+                cache_file.write_text(text, encoding="utf-8")
+            out.extend(parse_csv_counts(text, f"{league} {season}"))
+    finally:
+        if owns:
+            client.close()
+    return out
