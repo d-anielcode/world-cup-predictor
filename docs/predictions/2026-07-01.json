@@ -1,0 +1,450 @@
+{
+  "as_of": "2026-07-01",
+  "note": "Knockout to-advance predictions (R16 forming + remaining R32). Grade: did pick_team advance? Neutral pricing, 50/50 draw split.",
+  "games": [
+    {
+      "home": "England",
+      "away": "DR Congo",
+      "close": "2026-07-29T16:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK England 81%",
+      "pick_side": "home",
+      "pick_team": "England",
+      "to_advance": {
+        "model": {
+          "home": 0.814,
+          "away": 0.186
+        },
+        "market": {
+          "home": 0.875,
+          "away": 0.125
+        }
+      },
+      "x1x2_model": {
+        "home": 0.704,
+        "draw": 0.221,
+        "away": 0.075
+      },
+      "x1x2_market": {
+        "home": 0.765,
+        "draw": 0.175,
+        "away": 0.065
+      },
+      "most_likely_score": "1-0",
+      "mls_prob": 0.195,
+      "totals_model": {
+        "o1.5": 0.645,
+        "o2.5": 0.372,
+        "o3.5": 0.177
+      },
+      "btts_model": 0.285
+    },
+    {
+      "home": "Belgium",
+      "away": "Senegal",
+      "close": "2026-07-29T20:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Belgium 65%",
+      "pick_side": "home",
+      "pick_team": "Belgium",
+      "to_advance": {
+        "model": {
+          "home": 0.651,
+          "away": 0.349
+        },
+        "market": {
+          "home": 0.595,
+          "away": 0.405
+        }
+      },
+      "x1x2_model": {
+        "home": 0.516,
+        "draw": 0.27,
+        "away": 0.214
+      },
+      "x1x2_market": {
+        "home": 0.455,
+        "draw": 0.295,
+        "away": 0.255
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.128,
+      "totals_model": {
+        "o1.5": 0.708,
+        "o2.5": 0.442,
+        "o3.5": 0.231
+      },
+      "btts_model": 0.475
+    },
+    {
+      "home": "USA",
+      "away": "Bosnia-Herzegovina",
+      "close": "2026-07-30T00:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK USA 69%",
+      "pick_side": "home",
+      "pick_team": "USA",
+      "to_advance": {
+        "model": {
+          "home": 0.692,
+          "away": 0.308
+        },
+        "market": {
+          "home": 0.835,
+          "away": 0.165
+        }
+      },
+      "x1x2_model": {
+        "home": 0.572,
+        "draw": 0.241,
+        "away": 0.187
+      },
+      "x1x2_market": {
+        "home": 0.715,
+        "draw": 0.185,
+        "away": 0.105
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.115,
+      "totals_model": {
+        "o1.5": 0.767,
+        "o2.5": 0.52,
+        "o3.5": 0.298
+      },
+      "btts_model": 0.517
+    },
+    {
+      "home": "Spain",
+      "away": "Austria",
+      "close": "2026-07-30T19:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Spain 73%",
+      "pick_side": "home",
+      "pick_team": "Spain",
+      "to_advance": {
+        "model": {
+          "home": 0.734,
+          "away": 0.266
+        },
+        "market": {
+          "home": 0.865,
+          "away": 0.135
+        }
+      },
+      "x1x2_model": {
+        "home": 0.618,
+        "draw": 0.232,
+        "away": 0.15
+      },
+      "x1x2_market": {
+        "home": 0.745,
+        "draw": 0.175,
+        "away": 0.085
+      },
+      "most_likely_score": "1-0",
+      "mls_prob": 0.123,
+      "totals_model": {
+        "o1.5": 0.751,
+        "o2.5": 0.499,
+        "o3.5": 0.279
+      },
+      "btts_model": 0.473
+    },
+    {
+      "home": "Portugal",
+      "away": "Croatia",
+      "close": "2026-07-30T23:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Portugal 63%",
+      "pick_side": "home",
+      "pick_team": "Portugal",
+      "to_advance": {
+        "model": {
+          "home": 0.633,
+          "away": 0.367
+        },
+        "market": {
+          "home": 0.705,
+          "away": 0.305
+        }
+      },
+      "x1x2_model": {
+        "home": 0.504,
+        "draw": 0.257,
+        "away": 0.239
+      },
+      "x1x2_market": {
+        "home": 0.535,
+        "draw": 0.275,
+        "away": 0.195
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.123,
+      "totals_model": {
+        "o1.5": 0.763,
+        "o2.5": 0.513,
+        "o3.5": 0.292
+      },
+      "btts_model": 0.539
+    },
+    {
+      "home": "Switzerland",
+      "away": "Algeria",
+      "close": "2026-07-31T03:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Switzerland 62%",
+      "pick_side": "home",
+      "pick_team": "Switzerland",
+      "to_advance": {
+        "model": {
+          "home": 0.623,
+          "away": 0.377
+        },
+        "market": {
+          "home": 0.655,
+          "away": 0.345
+        }
+      },
+      "x1x2_model": {
+        "home": 0.495,
+        "draw": 0.257,
+        "away": 0.248
+      },
+      "x1x2_market": {
+        "home": 0.485,
+        "draw": 0.295,
+        "away": 0.225
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.122,
+      "totals_model": {
+        "o1.5": 0.769,
+        "o2.5": 0.521,
+        "o3.5": 0.299
+      },
+      "btts_model": 0.548
+    },
+    {
+      "home": "Australia",
+      "away": "Egypt",
+      "close": "2026-07-31T18:00:00Z",
+      "stage": "knockout",
+      "verdict": "NO BET (top Australia 56%)",
+      "pick_side": null,
+      "pick_team": null,
+      "to_advance": {
+        "model": {
+          "home": 0.56,
+          "away": 0.44
+        },
+        "market": {
+          "home": 0.435,
+          "away": 0.565
+        }
+      },
+      "x1x2_model": {
+        "home": 0.387,
+        "draw": 0.345,
+        "away": 0.267
+      },
+      "x1x2_market": {
+        "home": 0.285,
+        "draw": 0.335,
+        "away": 0.385
+      },
+      "most_likely_score": "0-0",
+      "mls_prob": 0.179,
+      "totals_model": {
+        "o1.5": 0.534,
+        "o2.5": 0.26,
+        "o3.5": 0.103
+      },
+      "btts_model": 0.346
+    },
+    {
+      "home": "Argentina",
+      "away": "Cape Verde",
+      "close": "2026-07-31T22:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Argentina 91%",
+      "pick_side": "home",
+      "pick_team": "Argentina",
+      "to_advance": {
+        "model": {
+          "home": 0.912,
+          "away": 0.088
+        },
+        "market": {
+          "home": 0.905,
+          "away": 0.095
+        }
+      },
+      "x1x2_model": {
+        "home": 0.851,
+        "draw": 0.122,
+        "away": 0.026
+      },
+      "x1x2_market": {
+        "home": 0.845,
+        "draw": 0.115,
+        "away": 0.045
+      },
+      "most_likely_score": "2-0",
+      "mls_prob": 0.194,
+      "totals_model": {
+        "o1.5": 0.764,
+        "o2.5": 0.52,
+        "o3.5": 0.298
+      },
+      "btts_model": 0.231
+    },
+    {
+      "home": "Colombia",
+      "away": "Ghana",
+      "close": "2026-08-01T01:30:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Colombia 86%",
+      "pick_side": "home",
+      "pick_team": "Colombia",
+      "to_advance": {
+        "model": {
+          "home": 0.864,
+          "away": 0.136
+        },
+        "market": {
+          "home": 0.805,
+          "away": 0.195
+        }
+      },
+      "x1x2_model": {
+        "home": 0.787,
+        "draw": 0.153,
+        "away": 0.06
+      },
+      "x1x2_market": {
+        "home": 0.645,
+        "draw": 0.235,
+        "away": 0.125
+      },
+      "most_likely_score": "2-0",
+      "mls_prob": 0.153,
+      "totals_model": {
+        "o1.5": 0.797,
+        "o2.5": 0.566,
+        "o3.5": 0.342
+      },
+      "btts_model": 0.381
+    },
+    {
+      "home": "Canada",
+      "away": "Morocco",
+      "close": "2026-08-01T17:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Morocco 61%",
+      "pick_side": "away",
+      "pick_team": "Morocco",
+      "to_advance": {
+        "model": {
+          "home": 0.386,
+          "away": 0.614
+        },
+        "market": {
+          "home": 0.285,
+          "away": 0.725
+        }
+      },
+      "x1x2_model": {
+        "home": 0.215,
+        "draw": 0.341,
+        "away": 0.443
+      },
+      "x1x2_market": {
+        "home": 0.195,
+        "draw": 0.275,
+        "away": 0.535
+      },
+      "most_likely_score": "0-0",
+      "mls_prob": 0.186,
+      "totals_model": {
+        "o1.5": 0.521,
+        "o2.5": 0.249,
+        "o3.5": 0.097
+      },
+      "btts_model": 0.322
+    },
+    {
+      "home": "Paraguay",
+      "away": "France",
+      "close": "2026-08-01T21:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK France 75%",
+      "pick_side": "away",
+      "pick_team": "France",
+      "to_advance": {
+        "model": {
+          "home": 0.245,
+          "away": 0.755
+        },
+        "market": {
+          "home": 0.095,
+          "away": 0.915
+        }
+      },
+      "x1x2_model": {
+        "home": 0.13,
+        "draw": 0.231,
+        "away": 0.639
+      },
+      "x1x2_market": {
+        "home": 0.045,
+        "draw": 0.135,
+        "away": 0.825
+      },
+      "most_likely_score": "0-1",
+      "mls_prob": 0.141,
+      "totals_model": {
+        "o1.5": 0.722,
+        "o2.5": 0.461,
+        "o3.5": 0.246
+      },
+      "btts_model": 0.425
+    },
+    {
+      "home": "Brazil",
+      "away": "Norway",
+      "close": "2026-08-02T20:00:00Z",
+      "stage": "knockout",
+      "verdict": "PICK Brazil 65%",
+      "pick_side": "home",
+      "pick_team": "Brazil",
+      "to_advance": {
+        "model": {
+          "home": 0.653,
+          "away": 0.347
+        },
+        "market": {
+          "home": 0.665,
+          "away": 0.335
+        }
+      },
+      "x1x2_model": {
+        "home": 0.534,
+        "draw": 0.239,
+        "away": 0.227
+      },
+      "x1x2_market": {
+        "home": 0.505,
+        "draw": 0.265,
+        "away": 0.225
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.112,
+      "totals_model": {
+        "o1.5": 0.806,
+        "o2.5": 0.575,
+        "o3.5": 0.351
+      },
+      "btts_model": 0.579
+    }
+  ]
+}
