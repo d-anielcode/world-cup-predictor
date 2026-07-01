@@ -175,6 +175,16 @@ def main(argv: list[str] | None = None) -> int:
     bc_p.add_argument("--half-life-days", type=float, default=3650.0)
     bc_p.add_argument("--prior-weight", type=float, default=0.05)
     bc_p.add_argument("--line", type=float, default=9.5, help="Total over/under line to score")
+    cc_p = sub.add_parser("backtest-club-counts",
+                          help="Walk-forward corner/shot/SoT over-under backtest on a club league")
+    cc_p.add_argument("--league", default="E0", help="football-data code (E0=EPL, ...)")
+    cc_p.add_argument("--seasons", default="2122,2223,2324,2425,2526",
+                      help="comma-separated football-data seasons; the LAST is the eval window")
+    cc_p.add_argument("--stat", choices=["corners", "sot", "shots", "all"], default="all")
+    cc_p.add_argument("--half-life-days", type=float, default=365.0)
+    cc_p.add_argument("--prior-weight", type=float, default=0.05)
+    cc_p.add_argument("--line", type=float, default=None,
+                      help="Total over/under line (default per stat: corners 9.5, sot 7.5, shots 24.5)")
     args = parser.parse_args(argv)
 
     if args.command == "ingest":
@@ -486,6 +496,32 @@ def main(argv: list[str] | None = None) -> int:
                                   half_life_days=args.half_life_days,
                                   prior_weight=args.prior_weight, total_lines=[args.line])
             print(f"{res.stat:8s} {res.n:4d} {res.total_brier:7.3f} "
+                  f"{res.total_base_brier:7.3f} {res.total_calibration_gap:8.3f}")
+        return 0
+
+    if args.command == "backtest-club-counts":
+        seasons = [s.strip() for s in args.seasons.split(",") if s.strip()]
+        records = footballdata.load_club_counts(args.league, seasons, config.CACHE_DIR)
+        if not records:
+            print("No club count records loaded.")
+            return 1
+        last_comp = f"{args.league} {seasons[-1]}"
+        last_dates = [r.match_date for r in records if r.competition == last_comp]
+        if not last_dates:
+            print(f"No matches for the eval season {last_comp}.")
+            return 1
+        eval_start = min(last_dates)
+        default_line = {"corners": 9.5, "sot": 7.5, "shots": 24.5}
+        stats = ["corners", "sot", "shots"] if args.stat == "all" else [args.stat]
+        print(f"Club count backtest: {args.league} {seasons} "
+              f"({len(records)} matches, eval season {seasons[-1]} from {eval_start})")
+        print(f"{'stat':8s} {'line':>5s} {'n':>4s} {'brier':>7s} {'base':>7s} {'cal_gap':>8s}")
+        for stat in stats:
+            line = args.line if args.line is not None else default_line[stat]
+            res = backtest_counts(records, stat, eval_start=eval_start,
+                                  half_life_days=args.half_life_days,
+                                  prior_weight=args.prior_weight, total_lines=[line])
+            print(f"{res.stat:8s} {line:5.1f} {res.n:4d} {res.total_brier:7.3f} "
                   f"{res.total_base_brier:7.3f} {res.total_calibration_gap:8.3f}")
         return 0
 
