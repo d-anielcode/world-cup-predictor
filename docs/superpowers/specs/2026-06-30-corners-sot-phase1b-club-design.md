@@ -85,6 +85,31 @@ base, corner/shot totals are a noise market and we drop them for good — that v
 deliverable either way. If SoT/shots **do** beat base here, Phase 1c adds the joint
 shots→corners model and we revisit a (better-powered) international path.
 
-## Open choices for review
-- **League/seasons:** default EPL `E0`, seasons 2021/22–2025/26 (~1,900 games), eval on 2526.
-  Easy to point at another league or pool several.
+## Phase 1b Results (2026-06-30)
+
+Built and tested (Tasks 1–3, full suite green). Live backtest:
+`touchline backtest-club-counts --league E0 --seasons 2122,2223,2324,2425,2526 --stat all`
+(1,900 EPL matches, 2025/26 evaluated = 380 games, 365-day half-life):
+
+| stat | line | n | model Brier | base-rate Brier | vs base |
+|---|---|---|---|---|---|
+| corners | 9.5 | 380 | 0.253 | 0.246 | worse by 0.007 |
+| sot | 7.5 | 380 | 0.249 | 0.240 | worse by 0.009 |
+| shots | 24.5 | 380 | 0.252 | 0.250 | worse by 0.002 |
+
+**Verdict: even with 38 games/team, 5 seasons of history, rich features and recency, the model
+does NOT beat the base rate on any stat.** But more data *closed the gap dramatically* vs Phase 1
+(WC corners 0.330 vs 0.226 → club 0.253 vs 0.246): the per-team signal is real (in-sample it
+separates teams; 0.47 cross-tournament stability), but match-level variance dominates and the
+model only reaches *parity* with the base rate out-of-sample. Parity ≠ edge once vig is paid.
+
+**Decision: corner/shot/SoT totals are a noise market for betting — retire the line of work.**
+Do NOT proceed to Phase 1c (joint shots→corners): all three independent stats sit at/under base,
+so chasing the residual with more model complexity would be overfitting. The count engine
+(`fit_count_ratings`/`price_counts`/`backtest_counts` + StatsBomb & football-data loaders) is
+sound and stays available if a fundamentally different data angle ever emerges.
+
+## Open choices (settled)
+- **League/seasons:** ran EPL `E0`, 2021/22–2025/26 (1,900 games), eval on 2025/26. Result above
+  is stable enough to conclude; re-pointing at other leagues would not change the verdict (parity
+  is a structural property of the noise, not a league quirk).
