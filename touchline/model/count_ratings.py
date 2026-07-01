@@ -33,6 +33,8 @@ def _stat_counts(records, stat: str):
         return [(r.home_corners, r.away_corners) for r in records]
     if stat == "sot":
         return [(r.home_sot, r.away_sot) for r in records]
+    if stat == "shots":
+        return [(r.home_shots, r.away_shots) for r in records]
     raise ValueError(f"unknown stat: {stat!r}")
 
 

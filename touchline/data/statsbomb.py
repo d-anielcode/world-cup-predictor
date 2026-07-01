@@ -26,6 +26,8 @@ class MatchCounts:
     home_goals: int
     away_goals: int
     competition: str
+    home_shots: int = 0
+    away_shots: int = 0
 
 
 def aggregate_match(events: list[dict], home_team: str, away_team: str) -> dict[str, dict[str, int]]:

@@ -18,7 +18,11 @@ class CountBacktestResult:
 
 
 def _realized_total(r, stat: str) -> int:
-    return (r.home_corners + r.away_corners) if stat == "corners" else (r.home_sot + r.away_sot)
+    if stat == "corners":
+        return r.home_corners + r.away_corners
+    if stat == "shots":
+        return r.home_shots + r.away_shots
+    return r.home_sot + r.away_sot  # "sot"
 
 
 def backtest_counts(records, stat: str, eval_start: date, half_life_days: float,
