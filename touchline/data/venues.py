@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 
 HOST_COUNTRIES = {"USA", "Canada", "Mexico"}
@@ -40,11 +41,27 @@ VENUES: dict[str, Venue] = {
 
 
 def get_venue(name: str) -> Venue:
-    """Look up a venue by exact or substring match on the canonical name."""
+    """Look up a venue by stadium OR city name (exact or substring).
+
+    The table is keyed by stadium ("Estadio Azteca"), but the openfootball live feed
+    labels fixtures by city ("Mexico City", "Dallas (Arlington)", "New York/New
+    Jersey (East Rutherford)"). Cities are unique per stadium in the 2026 table, so
+    city matching is unambiguous. The token fallback handles compound feed strings
+    whose city spelling differs from ours (e.g. "New York/New Jersey" vs "New York/NJ")."""
     if name in VENUES:
         return VENUES[name]
+    low = name.lower()
     for key, v in VENUES.items():
-        if key.lower() in name.lower() or name.lower() in key.lower():
+        if key.lower() in low or low in key.lower():
+            return v
+    for v in VENUES.values():
+        city = v.city.lower()
+        if city in low or low in city:
+            return v
+    tokens = [t.strip() for t in re.split(r"[/()]", low) if len(t.strip()) >= 4]
+    for v in VENUES.values():
+        city = v.city.lower()
+        if any(t in city or city in t for t in tokens):
             return v
     raise KeyError(f"Unknown venue: {name!r}")
 

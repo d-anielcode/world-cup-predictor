@@ -3,9 +3,11 @@ from __future__ import annotations
 from touchline import config
 
 from touchline.data import kalshi_quotes
+from touchline.edge.context import build_context
 from touchline.model.price_fixture import price_fixture
 from touchline.model.factors import FactorContext
 from touchline.model.knockout import advance_probs
+from touchline.models import Match
 from touchline.storage.db import Database
 
 
@@ -20,12 +22,39 @@ def register(sub) -> None:
     p.set_defaults(func=run)
 
 
+def tie_advance(ratings, home: str, away: str, history: list[Match]) -> tuple[dict[str, float], str]:
+    """To-advance probabilities for a knockout tie, venue-aware when possible.
+
+    Knockout venues are NOT neutral for host nations: Mexico at Estadio Azteca gets
+    the host boost plus opponents' altitude penalty — factors the group-stage
+    pipeline already applies via build_context. If the DB has a fixture (or played
+    match) for this team pair with a venue, price with that venue's context in the
+    FIXTURE's orientation (orientation-safe: results are returned keyed by team
+    name); otherwise fall back to neutral. Returns ({team: P(advance)}, venue_note)
+    where venue_note is "" for the neutral fallback."""
+    fixture = next(
+        (m for m in history
+         if m.venue and {m.home_team, m.away_team} == {home, away}),
+        None,
+    )
+    if fixture is not None:
+        ctx = build_context(fixture.home_team, fixture.away_team,
+                            fixture.match_date, fixture.venue, history)
+        p = price_fixture(ratings, fixture.home_team, fixture.away_team,
+                          apply_home_adv=ctx.home_is_host, ctx=ctx)
+        a = advance_probs(p)
+        note = fixture.venue
+        return {fixture.home_team: a.home, fixture.away_team: a.away}, note
+    p = price_fixture(ratings, home, away, apply_home_adv=False, ctx=FactorContext())
+    a = advance_probs(p)
+    return {home: a.home, away: a.away}, ""
+
+
 def run(args) -> int:
     db = Database(config.DB_PATH)
     db.init_schema()
     ratings = db.load_ratings()
-    # Knockouts are at neutral venues; the listed "home" side is nominal, so price
-    # with apply_home_adv=False to match the historical KO calibration.
+    history = db.all_matches()
     if args.grade:
         actual = kalshi_quotes.settled_advancers()
         if not actual:
@@ -34,12 +63,11 @@ def run(args) -> int:
         hits = n = 0
         print("KNOCKOUT GRADING — model to-advance favorite vs who advanced")
         for (home, away), adv in sorted(actual.items()):
-            a = advance_probs(price_fixture(ratings, home, away,
-                                            apply_home_adv=False, ctx=FactorContext()))
-            fav, favp = (home, a.home) if a.home >= a.away else (away, a.away)
+            probs, _ = tie_advance(ratings, home, away, history)
+            fav = max(probs, key=probs.get)
             ok = fav == adv
             n += 1; hits += ok
-            print(f"  {home} v {away}: advanced {adv} | model favored {fav} {favp:.0%} "
+            print(f"  {home} v {away}: advanced {adv} | model favored {fav} {probs[fav]:.0%} "
                   f"-> {'HIT' if ok else 'MISS'}")
         print(f"\nModel to-advance favorite: {hits}/{n} = {hits / n:.0%}")
         return 0
@@ -50,13 +78,13 @@ def run(args) -> int:
         print("No live KXWCADVANCE markets with prices (knockout markets may be illiquid).")
         return 0
     print(f"KNOCKOUT TO-ADVANCE — model (50/50 draw split) vs KXWCADVANCE  [{len(market)} ties]")
-    print("| Tie | Advances | Model | Market | Verdict |")
-    print("|---|---|---|---|---|")
+    print("| Tie | Advances | Model | Market | Venue | Verdict |")
+    print("|---|---|---|---|---|---|")
     for (home, away) in sorted(market):
-        a = advance_probs(price_fixture(ratings, home, away,
-                                        apply_home_adv=False, ctx=FactorContext()))
-        fav, favp = (home, a.home) if a.home >= a.away else (away, a.away)
+        probs, venue_note = tie_advance(ratings, home, away, history)
+        fav = max(probs, key=probs.get)
+        favp = probs[fav]
         mp = market[(home, away)].get("home" if fav == home else "away", 0.0)
         verdict = "PICK" if favp >= args.min_advance else "no bet"
-        print(f"| {home} v {away} | {fav} | {favp:.0%} | {mp:.0%} | {verdict} |")
+        print(f"| {home} v {away} | {fav} | {favp:.0%} | {mp:.0%} | {venue_note or 'neutral'} | {verdict} |")
     return 0
