@@ -30,6 +30,12 @@ def _ratings():
 
 def _history_with_fixture():
     return [
+        # DECOY: an old played meeting of the same pair at a foreign venue. Must NOT
+        # be picked over the upcoming fixture (this was a real bug: USA v Belgium
+        # matched their 2014 tie in Salvador instead of the 2026 fixture).
+        Match(match_date=date(2024, 3, 26), home_team="England", away_team="Mexico",
+              home_goals=1, away_goals=0, competition="Friendly", stage=None,
+              venue="Wembley Stadium, London", played=True, source="t"),
         # a played match so history isn't empty
         Match(match_date=date(2026, 6, 24), home_team="Mexico", away_team="South Korea",
               home_goals=2, away_goals=1, competition="World Cup 2026", stage="Group A",
@@ -49,7 +55,7 @@ def test_tie_advance_applies_host_venue_context():
     assert hosted["Mexico"] > neutral["Mexico"]
     assert hosted["England"] < neutral["England"]
     assert abs(hosted["Mexico"] + hosted["England"] - 1.0) < 1e-9
-    assert note  # venue note reported for transparency
+    assert note == "Mexico City"  # the UPCOMING fixture's venue, not the 2024 Wembley decoy
 
 
 def test_tie_advance_orientation_safe():
