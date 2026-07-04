@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 
 from touchline import config
 
@@ -59,6 +60,16 @@ def run_price(
     `fixtures` is a list of (home, away, date, venue_name). `team_games` maps team ->
     played-match count (Elo-prior reliance proxy). `bankroll` (defaults to
     config.BANKROLL) sizes the recommended stakes. Returns (picks, markdown, json)."""
+    # Surface canonicalization gaps: a quote naming a team that appears nowhere in
+    # our match history will silently join to no fixture (e.g. a new Kalshi alias
+    # missing from teams._ALIASES). Warn so the miss is visible instead of eaten.
+    known = {t for m in history for t in (m.home_team, m.away_team)}
+    unknown = {t for q in quotes for t in (q.home, q.away)} - known
+    if unknown:
+        warnings.warn(f"quotes reference teams not in match history "
+                      f"(possible alias gap in data/teams.py): {sorted(unknown)}",
+                      UserWarning, stacklevel=2)
+
     edges: list[tuple] = []
     for home, away, when, venue in fixtures:
         fx_quotes = [q for q in quotes if q.home == home and q.away == away]

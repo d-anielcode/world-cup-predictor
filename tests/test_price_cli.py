@@ -16,7 +16,10 @@ def test_run_price_produces_ranked_picks(tmp_path):
     quotes = load_quotes(Path("tests/fixtures/quotes_sample.csv"))
     history = [Match(match_date=date(2026, 6, 20), home_team="USA", away_team="Iran",
                      home_goals=2, away_goals=0, competition="WC", stage=None,
-                     venue="MetLife Stadium", played=True, source="t")]
+                     venue="MetLife Stadium", played=True, source="t"),
+               Match(match_date=date(2026, 6, 21), home_team="Wales", away_team="England",
+                     home_goals=1, away_goals=1, competition="WC", stage=None,
+                     venue="AT&T Stadium", played=True, source="t")]
     fixtures = [("USA", "Wales", date(2026, 6, 24), "SoFi Stadium")]
     picks, md, js = run_price(
         ratings=_ratings(), overlay={}, quotes=quotes, fixtures=fixtures,
