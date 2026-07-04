@@ -267,6 +267,44 @@
         "o3.5": 0.15
       },
       "btts_model": 0.271
+    },
+    {
+      "home": "Switzerland",
+      "away": "Colombia",
+      "close": "2026-08-04T20:00:00Z",
+      "stage": "R16",
+      "venue": "Vancouver",
+      "verdict": "NO BET (top Colombia 57%)",
+      "pick_side": null,
+      "pick_team": null,
+      "to_advance": {
+        "model": {
+          "home": 0.432,
+          "away": 0.568
+        },
+        "market": {
+          "home": 0.4,
+          "away": 0.6
+        }
+      },
+      "x1x2_model": {
+        "home": 0.287,
+        "draw": 0.289,
+        "away": 0.424
+      },
+      "x1x2_market": {
+        "home": 0.27,
+        "draw": 0.29,
+        "away": 0.43
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.137,
+      "totals_model": {
+        "o1.5": 0.698,
+        "o2.5": 0.429,
+        "o3.5": 0.22
+      },
+      "btts_model": 0.489
     }
   ]
 }
