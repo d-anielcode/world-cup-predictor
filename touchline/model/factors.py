@@ -10,6 +10,12 @@ HEAT_PER_DEG = 0.02
 ALTITUDE_THRESHOLD_M = 1500
 ALTITUDE_PER_1000M = 0.06
 REST_PER_DAY = 0.02
+# Rest saturation: >= a week of rest = fully recovered regardless of the opponent's
+# layoff; and the counted deficit is capped (congestion effects flatten fast).
+# Robustness guards against degenerate gaps, not calibration targets — tournament
+# rest diffs are 0-3 days, where behavior is unchanged.
+REST_FULL_RECOVERY_DAYS = 7
+REST_DEFICIT_CAP_DAYS = 4
 # Extra goal-supremacy boost for a genuine tournament host, ON TOP of the rating's
 # generic home_adv. Measured residual of host overperformance vs the model
 # (Brazil'14/Russia'18/Qatar'22/2026 hosts, N=17) was ~+0.07 goals/game and within
@@ -54,9 +60,16 @@ def _heat_mult(wbgt_c: float | None) -> float:
 
 
 def _rest_deficit_mult(own: int | None, other: int | None) -> float:
+    """Penalty for the side with less recovery time. Saturated on two axes:
+    a week's rest is full recovery (no deficit matters, however long the opponent
+    sat), and the marginal effect of extra rest days flattens (a 455-day gap —
+    e.g. a friendly-starved side or stale feed — must not zero the team out)."""
     if own is None or other is None or own >= other:
         return 1.0
-    return math.exp(-REST_PER_DAY * (other - own))
+    if own >= REST_FULL_RECOVERY_DAYS:
+        return 1.0
+    deficit = min(other - own, REST_DEFICIT_CAP_DAYS)
+    return math.exp(-REST_PER_DAY * deficit)
 
 
 def _host_mults(ctx: FactorContext) -> tuple[float, float]:
