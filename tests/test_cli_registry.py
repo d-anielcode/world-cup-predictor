@@ -5,6 +5,7 @@ from touchline.commands import ALL_COMMANDS, register_all
 EXPECTED = {
     "ingest", "fetch-elo", "fit-ratings", "price", "kalshi-discover", "daily",
     "capture-prices", "backtest-market", "backtest-club", "backtest", "knockouts",
+    "backtest-inplay",
 }
 
 
