@@ -49,3 +49,71 @@ def remaining_share(curve: HazardCurve, minute: int) -> float:
     (a goal AT the checkpoint minute counts as remaining)."""
     m = int(np.clip(minute, 0, len(curve.cum_share) - 1))
     return float(1.0 - curve.cum_share[m])
+
+
+def state_segments(mg: MatchGoals) -> list[tuple[int, int, int]]:
+    """(start_minute, end_minute, margin_bucket) segments covering
+    [0, MAX_MINUTE+1). The margin bucket is min(2, |home-away|) during the
+    segment; a goal ends its segment and starts the next one."""
+    segs: list[tuple[int, int, int]] = []
+    h = a = 0
+    start = 0
+    for g in mg.goals:
+        bucket = min(2, abs(h - a))
+        if g.minute > start:
+            segs.append((start, g.minute, bucket))
+            start = g.minute
+        if g.team == mg.home_team:
+            h += 1
+        else:
+            a += 1
+    segs.append((start, MAX_MINUTE + 1, min(2, abs(h - a))))
+    return segs
+
+
+def _goal_state_buckets(mg: MatchGoals) -> list[int]:
+    """Margin bucket in effect just BEFORE each goal (the state that produced it)."""
+    buckets: list[int] = []
+    h = a = 0
+    for g in mg.goals:
+        buckets.append(min(2, abs(h - a)))
+        if g.team == mg.home_team:
+            h += 1
+        else:
+            a += 1
+    return buckets
+
+
+@dataclass
+class DecayModel:
+    curve: HazardCurve
+    margin_mult: dict[int, float]   # bucket (0 level / 1 / 2 = two+) -> multiplier
+    mean_total: float               # train-set mean regulation goals per match
+
+
+def _exposure_share(curve: HazardCurve, t0: int, t1: int) -> float:
+    """Hazard mass a state segment [t0, t1) is exposed to. The +1 shift
+    attributes a goal-minute's mass to the segment that ENDS at that minute —
+    i.e. to the state in effect when the goal was scored, not the state the
+    goal created."""
+    last = len(curve.cum_share) - 1
+    hi = int(np.clip(t1 + 1, 0, last))
+    lo = int(np.clip(t0 + 1, 0, last))
+    return float(curve.cum_share[hi] - curve.cum_share[lo])
+
+
+def fit_decay(matches: list[MatchGoals]) -> DecayModel:
+    curve = fit_hazard_curve(matches)
+    mean_total = sum(len(m.goals) for m in matches) / len(matches)
+    observed = {0: 0.0, 1: 0.0, 2: 0.0}
+    exposure = {0: 0.0, 1: 0.0, 2: 0.0}   # in hazard-share units (~1 per match)
+    for mg in matches:
+        for (t0, t1, b) in state_segments(mg):
+            exposure[b] += _exposure_share(curve, t0, t1)
+        for b in _goal_state_buckets(mg):
+            observed[b] += 1
+    mult: dict[int, float] = {}
+    for b in (0, 1, 2):
+        expected = mean_total * exposure[b]
+        mult[b] = observed[b] / expected if expected > 0 else 1.0
+    return DecayModel(curve=curve, margin_mult=mult, mean_total=mean_total)
