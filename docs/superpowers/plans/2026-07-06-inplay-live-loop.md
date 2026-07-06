@@ -959,6 +959,21 @@ python -m touchline.cli inplay --grade
 
 Expected: `No in-play log yet.` / `none settled yet.` / a graded table — no traceback.
 
-- [ ] **Step 3: Append an operator note to this plan** (usage: run `inplay` during games, `inplay --grade` the morning after; flags are second opinions, size manually, never trade inside the window).
+- [x] **Step 3: Append an operator note to this plan** (usage: run `inplay` during games, `inplay --grade` the morning after; flags are second opinions, size manually, never trade inside the window).
 
-- [ ] **Step 4: Full suite, commit docs, merge to master** (per repo precedent for validated work), keep branch, do not push.
+- [x] **Step 4: Full suite, commit docs, merge to master** (per repo precedent for validated work), keep branch, do not push.
+
+---
+
+## Verified live (2026-07-06)
+
+- `inplay --once`: fit decay on the StatsBomb pool, polled ESPN (`fifa.world` slug confirmed), correctly reported `no live matches` (both R16 games were pre-kickoff at run time: Portugal–Spain 19:00Z, USA–Belgium 00:00Z).
+- `inplay --grade`: correctly reported `No in-play log yet.`
+- Full suite: 253 passed.
+
+## Operator guide
+
+- **During a game:** `python -m touchline.cli inplay` (defaults: 30s poll, 0.10 threshold, 120s no-trade window). Every poll logs a full snapshot to `touchline_data/inplay_log.jsonl` whether or not anything flags.
+- **After games settle:** `python -m touchline.cli inplay --grade` — first-flag P&L per $1 at the executable price (ask for YES, 1−bid for NO), per market type.
+- **Rules of engagement:** flags are second opinions — size manually by conviction, skip anything inside the no-trade window (the console only prints clear flags), and treat the graded record as the only evidence that matters. Until `--grade` shows positive P&L over a real sample, assume the market is right (it was, pre-match, on every market type).
+- **Knockout note:** KXWCGAME/KXWCTOTAL/KXWCBTTS settle on regulation, which is exactly what the decay model prices — knockout games are fully usable through the 90'. The loop drops matches once they enter extra time.
