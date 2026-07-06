@@ -84,10 +84,14 @@ def _cached_json(url: str, cache_file: Path, ttl_seconds: int, client: httpx.Cli
             client.close()
 
 
-def fetch_matches(season_id: int, cache_dir, client: httpx.Client | None = None) -> list[dict]:
+def fetch_matches(season_id: int, cache_dir, client: httpx.Client | None = None,
+                  competition_id: int = WC_COMPETITION_ID) -> list[dict]:
     cache_dir = Path(cache_dir)
-    url = f"{BASE_URL}/matches/{WC_COMPETITION_ID}/{season_id}.json"
-    return _cached_json(url, cache_dir / f"sb_matches_{season_id}.json", 7 * 86400, client)
+    url = f"{BASE_URL}/matches/{competition_id}/{season_id}.json"
+    return _cached_json(
+        url, cache_dir / f"sb_matches_{competition_id}_{season_id}.json",
+        7 * 86400, client,
+    )
 
 
 def fetch_events(match_id: int, cache_dir, client: httpx.Client | None = None) -> list[dict]:
