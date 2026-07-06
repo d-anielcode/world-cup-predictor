@@ -56,6 +56,10 @@ def _ask(raw: dict) -> float:
     return round(float(raw.get("yes_ask_dollars") or 0), 4)
 
 
+def _bid(raw: dict) -> float:
+    return round(float(raw.get("yes_bid_dollars") or 0), 4)
+
+
 def _suffix(event_ticker: str) -> str:
     """The match key shared across a match's markets, e.g. '26JUN19BRAHTI'."""
     return event_ticker.split("-", 1)[1] if "-" in event_ticker else event_ticker
@@ -77,7 +81,8 @@ def parse_game_market(raw: dict) -> MarketQuoteRow | None:
         side = "away"
     else:
         return None
-    return MarketQuoteRow(home, away, "1x2", side, None, _mid(raw), raw.get("ticker", ""))
+    return MarketQuoteRow(home, away, "1x2", side, None, _mid(raw),
+                          raw.get("ticker", ""), bid=_bid(raw), ask=_ask(raw))
 
 
 def parse_total_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None:
@@ -86,7 +91,8 @@ def parse_total_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None
     if not m:
         return None
     return MarketQuoteRow(home, away, "total", "over", float(m.group("line")),
-                          _mid(raw), raw.get("ticker", ""))
+                          _mid(raw), raw.get("ticker", ""),
+                          bid=_bid(raw), ask=_ask(raw))
 
 
 def parse_spread_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None:
@@ -105,14 +111,16 @@ def parse_spread_market(raw: dict, home: str, away: str) -> MarketQuoteRow | Non
         side, line = "away", n
     else:
         return None
-    return MarketQuoteRow(home, away, "handicap", side, line, _mid(raw), raw.get("ticker", ""))
+    return MarketQuoteRow(home, away, "handicap", side, line, _mid(raw),
+                          raw.get("ticker", ""), bid=_bid(raw), ask=_ask(raw))
 
 
 def parse_btts_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None:
     """KXWCBTTS 'Will both teams score?' -> btts/yes MarketQuoteRow."""
     if "both teams" not in (raw.get("title", "") or "").lower():
         return None
-    return MarketQuoteRow(home, away, "btts", "yes", None, _mid(raw), raw.get("ticker", ""))
+    return MarketQuoteRow(home, away, "btts", "yes", None, _mid(raw),
+                          raw.get("ticker", ""), bid=_bid(raw), ask=_ask(raw))
 
 
 def parse_score_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None:
@@ -127,7 +135,8 @@ def parse_score_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None
     if dm:
         n = dm.group("n")
         return MarketQuoteRow(home, away, "correct_score", f"{n}-{n}", None,
-                              _ask(raw), raw.get("ticker", ""))
+                              _ask(raw), raw.get("ticker", ""),
+                              bid=_bid(raw), ask=_ask(raw))
     wm = _SCORE_WIN.match(sub)
     if not wm:
         return None
@@ -140,7 +149,8 @@ def parse_score_market(raw: dict, home: str, away: str) -> MarketQuoteRow | None
     else:
         return None
     return MarketQuoteRow(home, away, "correct_score", f"{hg}-{ag}", None,
-                          _ask(raw), raw.get("ticker", ""))
+                          _ask(raw), raw.get("ticker", ""),
+                          bid=_bid(raw), ask=_ask(raw))
 
 
 def parse_advance_market(raw: dict) -> MarketQuoteRow | None:
@@ -160,7 +170,8 @@ def parse_advance_market(raw: dict) -> MarketQuoteRow | None:
         side = "away"
     else:
         return None
-    return MarketQuoteRow(home, away, "advance", side, None, _mid(raw), raw.get("ticker", ""))
+    return MarketQuoteRow(home, away, "advance", side, None, _mid(raw),
+                          raw.get("ticker", ""), bid=_bid(raw), ask=_ask(raw))
 
 
 def fetch_advance_quotes(client: KalshiReadClient | None = None) -> list[MarketQuoteRow]:

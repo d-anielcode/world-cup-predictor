@@ -14,6 +14,8 @@ class MarketQuoteRow:
     line: float | None
     price: float              # market-implied probability of `side`, in [0,1]
     ticker: str = ""
+    bid: float = 0.0          # yes_bid (executable SELL/no side reference)
+    ask: float = 0.0          # yes_ask (executable BUY price)
 
 
 def _parse_line(value: str) -> float | None:

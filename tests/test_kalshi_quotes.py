@@ -72,3 +72,14 @@ def test_parse_btts():
 def test_unparseable_returns_none():
     assert parse_game_market({"title": "Top scorer", "yes_sub_title": "Mbappe"}) is None
     assert parse_spread_market({"title": "weird"}, "A", "B") is None
+
+
+def test_parsers_carry_bid_and_ask():
+    from touchline.data.kalshi_quotes import parse_game_market
+    raw = {"title": "Brazil vs Haiti Winner?", "yes_sub_title": "Brazil",
+           "yes_bid_dollars": "0.80", "yes_ask_dollars": "0.84",
+           "ticker": "KXWCGAME-X-BRA", "event_ticker": "KXWCGAME-X"}
+    q = parse_game_market(raw)
+    assert q.bid == 0.80
+    assert q.ask == 0.84
+    assert q.price == 0.82   # mid unchanged
