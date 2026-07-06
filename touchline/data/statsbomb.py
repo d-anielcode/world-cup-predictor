@@ -96,6 +96,27 @@ def fetch_events(match_id: int, cache_dir, client: httpx.Client | None = None) -
     return _cached_json(url, cache_dir / f"sb_events_{match_id}.json", 30 * 86400, client)
 
 
+def fetch_competitions(cache_dir, client: httpx.Client | None = None) -> list[dict]:
+    cache_dir = Path(cache_dir)
+    url = f"{BASE_URL}/competitions.json"
+    return _cached_json(url, cache_dir / "sb_competitions.json", 7 * 86400, client)
+
+
+# Men's international tournaments with public StatsBomb event data, verified via
+# fetch_competitions on 2026-07-06. (competition_id, season_id, label). Labels are
+# the walk-forward group keys; keep them unique. Pre-1990 World Cups and the U20
+# WC exist in open data but are excluded: different goal-timing era, and the
+# ratings match history only starts ~2005.
+INTL_TOURNAMENTS: list[tuple[int, int, str]] = [
+    (43, 3, "World Cup 2018"),
+    (55, 43, "Euro 2020"),
+    (43, 106, "World Cup 2022"),
+    (1267, 107, "AFCON 2023"),
+    (223, 282, "Copa America 2024"),
+    (55, 282, "Euro 2024"),
+]
+
+
 def load_wc_counts(cache_dir, seasons: tuple[int, ...] = (3, 106),
                    client: httpx.Client | None = None) -> list[MatchCounts]:
     """Load per-match corner/SoT counts for the given World Cup seasons (StatsBomb ids)."""
