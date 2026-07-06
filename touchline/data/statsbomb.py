@@ -169,6 +169,36 @@ INTL_TOURNAMENTS: list[tuple[int, int, str]] = [
 ]
 
 
+@dataclass
+class GoalTimesLoad:
+    matches: list[MatchGoals]
+    # Matches that did NOT go to extra time whose extracted regulation goals
+    # disagree with matches.json final score — a data-quality tripwire.
+    score_mismatches: int
+
+
+def load_goal_times(cache_dir, tournaments: list[tuple[int, int, str]] | None = None,
+                    client: httpx.Client | None = None) -> GoalTimesLoad:
+    tournaments = tournaments if tournaments is not None else INTL_TOURNAMENTS
+    out: list[MatchGoals] = []
+    mismatches = 0
+    for comp_id, season_id, label in tournaments:
+        for m in fetch_matches(season_id, cache_dir, client, competition_id=comp_id):
+            mid, d, home, away, hg, ag = parse_match_meta(m)
+            events = fetch_events(mid, cache_dir, client)
+            goals = extract_goals(events, home, away)
+            went_et = any((e.get("period") or 0) >= 3 for e in events)
+            if not went_et:
+                reg_h = sum(1 for g in goals if g.team == home)
+                reg_a = sum(1 for g in goals if g.team == away)
+                if (reg_h, reg_a) != (hg, ag):
+                    mismatches += 1
+            out.append(MatchGoals(match_date=d, home_team=home, away_team=away,
+                                  goals=goals, competition=label,
+                                  went_to_extra_time=went_et))
+    return GoalTimesLoad(matches=out, score_mismatches=mismatches)
+
+
 def load_wc_counts(cache_dir, seasons: tuple[int, ...] = (3, 106),
                    client: httpx.Client | None = None) -> list[MatchCounts]:
     """Load per-match corner/SoT counts for the given World Cup seasons (StatsBomb ids)."""

@@ -79,3 +79,50 @@ def test_matchgoals_constructible():
                     away_team="Croatia", goals=[Goal(minute=12, period=1, team="France")],
                     competition="World Cup 2018", went_to_extra_time=False)
     assert mg.goals[0].minute == 12
+
+
+def test_load_goal_times_uses_injected_fetchers_and_reconciles(monkeypatch, tmp_path):
+    matches = [{"match_id": 1, "match_date": "2022-12-09",
+                "home_team": {"home_team_name": "Netherlands"},
+                "away_team": {"away_team_name": "Argentina"},
+                "home_score": 2, "away_score": 2}]
+    events = [
+        {"type": {"name": "Shot"}, "team": {"name": "Argentina"}, "period": 1,
+         "minute": 34, "shot": {"outcome": {"name": "Goal"}}},
+        {"type": {"name": "Shot"}, "team": {"name": "Argentina"}, "period": 2,
+         "minute": 72, "shot": {"outcome": {"name": "Goal"}}},
+        {"type": {"name": "Shot"}, "team": {"name": "Netherlands"}, "period": 2,
+         "minute": 82, "shot": {"outcome": {"name": "Goal"}}},
+        {"type": {"name": "Shot"}, "team": {"name": "Netherlands"}, "period": 2,
+         "minute": 100, "shot": {"outcome": {"name": "Goal"}}},  # 90+11 stoppage
+        # extra time was played (period 3 events exist) -> ET flag, no reconciliation
+        {"type": {"name": "Pressure"}, "team": {"name": "Argentina"}, "period": 3,
+         "minute": 91},
+    ]
+    monkeypatch.setattr(statsbomb, "fetch_matches",
+                        lambda sid, cd, client=None, competition_id=43: matches)
+    monkeypatch.setattr(statsbomb, "fetch_events", lambda mid, cd, client=None: events)
+
+    load = statsbomb.load_goal_times(tmp_path, [(43, 106, "World Cup 2022")])
+    assert load.score_mismatches == 0
+    (mg,) = load.matches
+    assert mg.went_to_extra_time is True
+    assert mg.competition == "World Cup 2022"
+    assert [g.minute for g in mg.goals] == [34, 72, 82, 100]
+
+
+def test_load_goal_times_counts_group_stage_mismatch(monkeypatch, tmp_path):
+    matches = [{"match_id": 2, "match_date": "2022-11-21",
+                "home_team": {"home_team_name": "England"},
+                "away_team": {"away_team_name": "Iran"},
+                "home_score": 6, "away_score": 2}]
+    events = [  # only one goal extracted vs meta 6-2, no ET -> mismatch
+        {"type": {"name": "Shot"}, "team": {"name": "England"}, "period": 1,
+         "minute": 35, "shot": {"outcome": {"name": "Goal"}}},
+    ]
+    monkeypatch.setattr(statsbomb, "fetch_matches",
+                        lambda sid, cd, client=None, competition_id=43: matches)
+    monkeypatch.setattr(statsbomb, "fetch_events", lambda mid, cd, client=None: events)
+
+    load = statsbomb.load_goal_times(tmp_path, [(43, 106, "World Cup 2022")])
+    assert load.score_mismatches == 1
