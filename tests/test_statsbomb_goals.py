@@ -35,3 +35,47 @@ def test_fetch_matches_defaults_to_world_cup(monkeypatch, tmp_path):
     monkeypatch.setattr(statsbomb, "_cached_json", fake_cached)
     statsbomb.fetch_matches(106, tmp_path)
     assert seen["url"].endswith("/matches/43/106.json")
+
+
+from datetime import date
+
+from touchline.data.statsbomb import extract_goals, Goal, MatchGoals
+
+
+def _goal_events():
+    return [
+        # 12' open-play goal, France
+        {"type": {"name": "Shot"}, "team": {"name": "France"}, "period": 1,
+         "minute": 12, "shot": {"outcome": {"name": "Goal"}}},
+        # first-half stoppage (45+2 recorded as minute 47, period 1) -> eff minute 45
+        {"type": {"name": "Shot"}, "team": {"name": "Croatia"}, "period": 1,
+         "minute": 47, "shot": {"outcome": {"name": "Goal"}}},
+        # saved shot must not count
+        {"type": {"name": "Shot"}, "team": {"name": "France"}, "period": 2,
+         "minute": 60, "shot": {"outcome": {"name": "Saved"}}},
+        # own goal credited to France (benefiting team)
+        {"type": {"name": "Own Goal For"}, "team": {"name": "France"}, "period": 2,
+         "minute": 68},
+        # extra-time goal must be excluded from regulation
+        {"type": {"name": "Shot"}, "team": {"name": "France"}, "period": 3,
+         "minute": 97, "shot": {"outcome": {"name": "Goal"}}},
+        # goal by an unnamed third team (data noise) ignored
+        {"type": {"name": "Shot"}, "team": {"name": "Referee XI"}, "period": 2,
+         "minute": 70, "shot": {"outcome": {"name": "Goal"}}},
+    ]
+
+
+def test_extract_goals_regulation_only_with_own_goals_and_stoppage_capping():
+    goals = extract_goals(_goal_events(), "France", "Croatia")
+    assert [(g.team, g.minute, g.period) for g in goals] == [
+        ("France", 12, 1),
+        ("Croatia", 45, 1),   # 45+2 capped to effective minute 45
+        ("France", 68, 2),    # own goal credited to France
+    ]
+
+
+def test_matchgoals_constructible():
+    mg = MatchGoals(match_date=date(2018, 7, 15), home_team="France",
+                    away_team="Croatia", goals=[Goal(minute=12, period=1, team="France")],
+                    competition="World Cup 2018", went_to_extra_time=False)
+    assert mg.goals[0].minute == 12

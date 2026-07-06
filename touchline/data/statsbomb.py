@@ -106,6 +106,54 @@ def fetch_competitions(cache_dir, client: httpx.Client | None = None) -> list[di
     return _cached_json(url, cache_dir / "sb_competitions.json", 7 * 86400, client)
 
 
+REGULATION_PERIODS = (1, 2)
+
+
+@dataclass
+class Goal:
+    """A regulation-time goal. `minute` is the effective match-clock minute:
+    period-1 stoppage (recorded 45+ in period 1) is capped to 45 so minutes are
+    unambiguous across halves; period-2 minutes are the raw 45..90+ clock."""
+    minute: int
+    period: int
+    team: str
+
+
+@dataclass
+class MatchGoals:
+    match_date: date
+    home_team: str
+    away_team: str
+    goals: list[Goal]        # regulation goals in event-file (chronological) order
+    competition: str
+    went_to_extra_time: bool
+
+
+def extract_goals(events: list[dict], home_team: str, away_team: str) -> list[Goal]:
+    """Regulation goals only. Shot-Goal events credit the shooting team;
+    'Own Goal For' events credit the benefiting team ('Own Goal Against' is the
+    same goal seen from the conceding side and is ignored). Event-file order is
+    chronological (StatsBomb index order), so no re-sort is needed."""
+    goals: list[Goal] = []
+    for e in events:
+        period = e.get("period")
+        if period not in REGULATION_PERIODS:
+            continue
+        team = (e.get("team") or {}).get("name")
+        if team not in (home_team, away_team):
+            continue
+        etype = (e.get("type") or {}).get("name")
+        if etype == "Shot":
+            if ((e.get("shot") or {}).get("outcome") or {}).get("name") != "Goal":
+                continue
+        elif etype != "Own Goal For":
+            continue
+        raw = int(e.get("minute", 0))
+        eff = min(raw, 45) if period == 1 else raw
+        goals.append(Goal(minute=eff, period=int(period), team=team))
+    return goals
+
+
 # Men's international tournaments with public StatsBomb event data, verified via
 # fetch_competitions on 2026-07-06. (competition_id, season_id, label). Labels are
 # the walk-forward group keys; keep them unique. Pre-1990 World Cups and the U20
