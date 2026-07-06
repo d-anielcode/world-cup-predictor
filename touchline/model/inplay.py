@@ -117,3 +117,39 @@ def fit_decay(matches: list[MatchGoals]) -> DecayModel:
         expected = mean_total * exposure[b]
         mult[b] = observed[b] / expected if expected > 0 else 1.0
     return DecayModel(curve=curve, margin_mult=mult, mean_total=mean_total)
+
+
+def remaining_lambdas(model: DecayModel, lam: float, mu: float, minute: int,
+                      home_score: int, away_score: int) -> tuple[float, float]:
+    share = remaining_share(model.curve, minute)
+    g = model.margin_mult[min(2, abs(home_score - away_score))]
+    return lam * share * g, mu * share * g
+
+
+def remaining_goals_probs(model: DecayModel, lam: float, mu: float, minute: int,
+                          home_score: int, away_score: int) -> tuple[float, float, float]:
+    """(P(0 more), P(exactly 1 more), P(2+ more)) regulation goals."""
+    lr, mr = remaining_lambdas(model, lam, mu, minute, home_score, away_score)
+    lam_tot = lr + mr
+    p0 = math.exp(-lam_tot)
+    p1 = lam_tot * p0
+    return p0, p1, max(0.0, 1.0 - p0 - p1)
+
+
+def inplay_price(model: DecayModel, lam: float, mu: float, minute: int,
+                 home_score: int, away_score: int,
+                 total_lines: list[float] | None = None,
+                 handicap_lines: list[float] | None = None,
+                 score_lines: list[tuple[int, int]] | None = None,
+                 max_goals: int = 10) -> MarketProbs:
+    """Reprice full-match markets mid-game: remaining-goals matrix (independent
+    Poisson; the DC tau is a full-match low-score correction, so rho=0 here)
+    embedded at the current-score offset, then priced with the standard
+    price_matrix (total/handicap lines stay in FULL-match units)."""
+    lr, mr = remaining_lambdas(model, lam, mu, minute, home_score, away_score)
+    rem = scoreline_matrix(lr, mr, rho=0.0, max_goals=max_goals)
+    n = max(home_score, away_score) + max_goals + 1
+    final = np.zeros((n, n))
+    final[home_score:home_score + max_goals + 1,
+          away_score:away_score + max_goals + 1] = rem
+    return price_matrix(final, total_lines, handicap_lines, score_lines)

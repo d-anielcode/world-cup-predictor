@@ -75,3 +75,58 @@ def test_fit_decay_goal_is_attributed_to_the_state_before_it():
     assert model.margin_mult[0] == pytest.approx(1 / 1.5)
     assert model.margin_mult[1] == pytest.approx(2.0)
     assert model.margin_mult[2] == pytest.approx(1.0)  # no exposure -> neutral
+
+
+import math
+
+import numpy as np
+
+from touchline.model.inplay import (
+    DecayModel, HazardCurve, remaining_lambdas, remaining_goals_probs, inplay_price,
+)
+
+
+def _flat_model(mult=None):
+    # Linear hazard: goals uniform over minutes 0..MAX_MINUTE -> share(m) linear.
+    n = MAX_MINUTE + 2
+    cum = np.linspace(0.0, 1.0, n)
+    return DecayModel(curve=HazardCurve(cum_share=cum),
+                      margin_mult=mult or {0: 1.0, 1: 1.0, 2: 1.0},
+                      mean_total=2.6)
+
+
+def test_remaining_lambdas_scale_by_share_and_margin():
+    model = _flat_model(mult={0: 1.0, 1: 0.8, 2: 1.0})
+    lam, mu = remaining_lambdas(model, 1.5, 1.0, 0, 0, 0)
+    assert (lam, mu) == (pytest.approx(1.5), pytest.approx(1.0))  # full match, level
+    lam1, mu1 = remaining_lambdas(model, 1.5, 1.0, 0, 1, 0)       # one-goal margin
+    assert lam1 == pytest.approx(1.5 * 0.8)
+    assert mu1 == pytest.approx(1.0 * 0.8)
+
+
+def test_remaining_goals_probs_is_poisson_over_total_remaining():
+    model = _flat_model()
+    p0, p1, p2 = remaining_goals_probs(model, 1.5, 1.0, 0, 0, 0)
+    lam_tot = 2.5
+    assert p0 == pytest.approx(math.exp(-lam_tot))
+    assert p1 == pytest.approx(lam_tot * math.exp(-lam_tot))
+    assert p0 + p1 + p2 == pytest.approx(1.0)
+
+
+def test_inplay_price_embeds_current_score():
+    model = _flat_model()
+    # 2-0 late: home win prob must dominate; over 2.5 = P(at least 1 more goal).
+    probs = inplay_price(model, 1.3, 1.1, 85, 2, 0, total_lines=[2.5])
+    assert probs.home > 0.9
+    assert probs.away < 0.01
+    # over 2.5 with current total 2 == P(>=1 more remaining goal)
+    p0, _, _ = remaining_goals_probs(model, 1.3, 1.1, 85, 2, 0)
+    assert probs.over[2.5] == pytest.approx(1.0 - p0, abs=1e-6)
+
+
+def test_inplay_price_btts_reflects_current_scorers():
+    model = _flat_model()
+    # away already scored: BTTS = P(home scores at least once more)
+    probs = inplay_price(model, 1.3, 1.1, 60, 0, 1)
+    lam, _ = remaining_lambdas(model, 1.3, 1.1, 60, 0, 1)
+    assert probs.btts_yes == pytest.approx(1.0 - math.exp(-lam), abs=1e-6)
