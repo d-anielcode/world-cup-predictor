@@ -81,3 +81,16 @@ def test_tie_advance_prefers_world_cup_fixture_over_other_upcoming():
     ]
     _, note = tie_advance(r, "Mexico", "England", history)
     assert note == "Mexico City"
+
+
+def test_tie_advance_neutral_when_only_non_wc_meeting_exists():
+    # Bracket not materialized: the only upcoming meeting is a Nations League date.
+    # A WC tool must fall back to NEUTRAL, not borrow the non-WC venue.
+    r = _ratings()
+    history = [
+        Match(match_date=date(2026, 7, 2), home_team="Mexico", away_team="England",
+              home_goals=None, away_goals=None, competition="UEFA Nations League",
+              stage=None, venue="Wembley Stadium, London", played=False, source="t"),
+    ]
+    probs, note = tie_advance(r, "Mexico", "England", history)
+    assert note == ""  # neutral fallback

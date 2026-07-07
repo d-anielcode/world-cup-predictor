@@ -38,17 +38,17 @@ def tie_advance(ratings, home: str, away: str, history: list[Match],
     FIXTURE's orientation (orientation-safe: results are returned keyed by team
     name); otherwise fall back to neutral. Returns ({team: P(advance)}, venue_note)
     where venue_note is "" for the neutral fallback."""
+    # Only World Cup meetings can carry this tie's venue: the intl feed also lists
+    # future non-WC dates for the same pair (a Nations League meeting in Brussels
+    # must not shadow — or stand in for — a WC quarterfinal). When the bracket
+    # hasn't materialized the fixture yet, neutral is the honest fallback.
     candidates = [m for m in history
-                  if m.venue and {m.home_team, m.away_team} == {home, away}]
-    # Teams can have met before at some other venue (USA v Belgium: Salvador 2014) —
-    # the tie we're pricing is the UPCOMING fixture if one exists, else the most
-    # recent played meeting (for grading a just-settled tie). Among upcoming, prefer
-    # World Cup fixtures: the intl feed also lists future non-WC dates for the same
-    # pair (a Nations League meeting must not shadow the WC quarterfinal's venue).
+                  if m.venue and {m.home_team, m.away_team} == {home, away}
+                  and (m.competition or "").startswith("World Cup")]
+    # The tie being priced is the UPCOMING fixture if one exists, else the most
+    # recent played meeting (for grading a just-settled tie; old-WC meetings like
+    # USA v Belgium Salvador 2014 lose to the current tournament's tie on recency).
     unplayed = [m for m in candidates if not m.played]
-    wc_unplayed = [m for m in unplayed if (m.competition or "").startswith("World Cup")]
-    if wc_unplayed:
-        unplayed = wc_unplayed
     if unplayed:
         fixture = min(unplayed, key=lambda m: m.match_date)
     elif candidates:
