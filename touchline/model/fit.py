@@ -31,6 +31,7 @@ def fit_ratings(
     as_of: date,
     extra_teams: list[str] | None = None,
     prior_min_games: float = 3.0,
+    friendly_weight: float = 1.0,
 ) -> Ratings:
     """Fit Dixon-Coles attack/defense ratings by time-weighted MLE with an Elo ridge.
 
@@ -57,7 +58,14 @@ def fit_ratings(
     ai = np.array([idx[m.away_team] for m in played], dtype=int)
     hg = np.array([m.home_goals for m in played], dtype=int)
     ag = np.array([m.away_goals for m in played], dtype=int)
-    w = np.array([_decay_weight(m.match_date, as_of, half_life_days) for m in played])
+    # Friendlies carry experimental lineups and low stakes; `friendly_weight` scales
+    # their likelihood contribution (1.0 = legacy behavior). Adoption of any value
+    # below 1.0 is gated on the walk-forward backtest, not assumed.
+    w = np.array([
+        _decay_weight(m.match_date, as_of, half_life_days)
+        * (friendly_weight if m.competition == "Friendly" else 1.0)
+        for m in played
+    ])
     wsum = float(w.sum()) if len(played) else 1.0
     # Per-team effective (decay-weighted) match count. The Elo ridge is scaled by
     # THIS, not the global wsum, so the prior acts as `prior_weight` pseudo-matches
