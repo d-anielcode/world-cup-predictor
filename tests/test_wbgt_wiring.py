@@ -74,3 +74,20 @@ def test_tie_advance_heat_pulls_toward_coin_flip():
     fav_cool = max(cool.values())
     fav_hot = max(hot.values())
     assert fav_hot < fav_cool
+
+
+def test_aware_kickoff_matches_naive_payload_times(tmp_path):
+    # DB kickoffs are timezone-aware UTC; Open-Meteo hourly times are naive GMT
+    # strings. The nearest-hour match must normalize instead of raising TypeError.
+    from datetime import timezone as _tz
+    aware = datetime(2026, 7, 6, 21, 0, tzinfo=_tz.utc)
+    w = wbgt_for_fixture("Seattle", aware, tmp_path, client=_HotClient())
+    assert w is not None and w > 26.0
+
+
+def test_any_unexpected_error_is_swallowed(tmp_path):
+    # The never-raises contract must hold even for exception types we didn't foresee.
+    class _Weird:
+        def get(self, *a, **k): raise TypeError("surprise")
+        def close(self): pass
+    assert wbgt_for_fixture("Seattle", KICKOFF, tmp_path, client=_Weird()) is None

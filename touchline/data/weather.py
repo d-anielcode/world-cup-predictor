@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -26,6 +26,10 @@ def wbgt_from_payload(payload: dict, kickoff: datetime) -> float | None:
     rhs = hourly.get("relative_humidity_2m", [])
     if not times:
         return None
+    # Open-Meteo returns naive GMT timestamps (we don't pass a timezone param); DB
+    # kickoffs are timezone-aware UTC. Normalize to naive-UTC so they subtract.
+    if kickoff.tzinfo is not None:
+        kickoff = kickoff.astimezone(timezone.utc).replace(tzinfo=None)
     parsed = [datetime.fromisoformat(t) for t in times]
     i = min(range(len(parsed)), key=lambda k: abs((parsed[k] - kickoff).total_seconds()))
     return estimate_wbgt(float(temps[i]), float(rhs[i]))
@@ -78,5 +82,7 @@ def wbgt_for_fixture(
         return None
     try:
         return fetch_wbgt(venue.lat, venue.lon, kickoff, cache_dir, client=client)
-    except (httpx.HTTPError, ValueError, OSError, KeyError, IndexError):
+    except Exception:
+        # Heat is an optional nicety; the never-raises contract beats specificity
+        # here (a TypeError from a tz mismatch once broke live pricing).
         return None
