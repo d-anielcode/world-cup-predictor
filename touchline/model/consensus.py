@@ -8,6 +8,13 @@ from __future__ import annotations
 # directional disagreements ran 1-4). The blend turns that informal skip-rule into
 # a number. w is the market's weight, chosen by validation on captured pre-kickoff
 # prices — see the experiment ledger before changing it.
+#
+# VALIDATED 2026-07: on 91 WC games with full captured pre-kickoff 1X2 books, the
+# blend improves MONOTONICALLY toward w=1.0 (pure market Brier 0.4845 vs model's
+# 0.5102); no interior optimum (0.8 -> 1.0 within noise). At Kalshi's close the
+# market IS the best probability, so no consensus column is wired — it would
+# duplicate the displayed market price. This module stays for softer or earlier
+# markets where an interior w may exist; re-validate before using.
 
 
 def blend_probs(model: dict[str, float], market: dict[str, float] | None,
