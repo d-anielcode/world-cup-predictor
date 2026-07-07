@@ -6,6 +6,7 @@ from datetime import date, datetime, timezone
 from touchline import config
 
 from touchline.data import worldcupjson, intl_results
+from touchline.data import elo_scrape
 from touchline.data import kalshi_quotes
 from touchline.data.elo import EloTable, load_elo
 from touchline.model.fit import fit_ratings
@@ -31,6 +32,9 @@ def run(args) -> int:
         live = worldcupjson.fetch_matches(config.CACHE_DIR)
         run_ingest(db, historical=historical + intl, live=live)
         elo_path = config.CACHE_DIR / "elo.csv"
+        # Refresh the Elo prior alongside the results feeds — a stale prior once sat
+        # 17 days behind mid-tournament. Failure keeps the existing file (warned).
+        elo_scrape.refresh_elo_csv(elo_path)
         elo = load_elo(elo_path) if elo_path.is_file() else EloTable()
         db.save_ratings(fit_ratings(db.all_matches(), elo, half_life_days=900,
                                     prior_weight=0.05, as_of=date.today()))

@@ -76,3 +76,17 @@ def write_elo_csv(table: dict[str, float], path: Path) -> int:
         for team, elo in rows:
             w.writerow([team, int(elo)])
     return len(rows)
+
+
+def refresh_elo_csv(path: Path) -> bool:
+    """Scrape current Elo ratings into `path`; on any failure keep the existing
+    file untouched and return False. Lets pipelines refresh the prior on every run
+    without ever trading a good-but-stale table for a broken one (the prior went
+    17 days stale mid-tournament once — this exists so it can't happen silently)."""
+    try:
+        table = fetch_elo()
+    except (httpx.HTTPError, ValueError) as e:
+        print(f"elo refresh failed ({e!r}); keeping existing {path}")
+        return False
+    write_elo_csv(table, path)
+    return True
