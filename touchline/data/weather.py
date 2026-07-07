@@ -7,6 +7,8 @@ from pathlib import Path
 
 import httpx
 
+from touchline.data.venues import get_venue
+
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 
@@ -56,3 +58,25 @@ def fetch_wbgt(
             if owns:
                 client.close()
     return wbgt_from_payload(payload, kickoff)
+
+
+def wbgt_for_fixture(
+    venue_name: str, kickoff: datetime | None, cache_dir: Path,
+    client: httpx.Client | None = None,
+) -> float | None:
+    """WBGT at kickoff for a fixture, or None when heat can't apply: unknown venue,
+    roofed/AC stadium (climate-controlled — Dallas, Houston, Atlanta, LA, Vancouver),
+    missing kickoff time, or a weather-service failure. Never raises: pricing must
+    not break on a forecast outage."""
+    if kickoff is None:
+        return None
+    try:
+        venue = get_venue(venue_name)
+    except KeyError:
+        return None
+    if venue.has_roof_ac:
+        return None
+    try:
+        return fetch_wbgt(venue.lat, venue.lon, kickoff, cache_dir, client=client)
+    except (httpx.HTTPError, ValueError, OSError, KeyError, IndexError):
+        return None

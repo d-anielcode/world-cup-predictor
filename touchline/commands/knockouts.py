@@ -3,12 +3,17 @@ from __future__ import annotations
 from touchline import config
 
 from touchline.data import kalshi_quotes
+from touchline.data.weather import wbgt_for_fixture
 from touchline.edge.context import build_context
 from touchline.model.price_fixture import price_fixture
 from touchline.model.factors import FactorContext
 from touchline.model.knockout import advance_probs
 from touchline.models import Match
 from touchline.storage.db import Database
+
+
+def _default_wbgt(venue_name: str, kickoff) -> float | None:
+    return wbgt_for_fixture(venue_name, kickoff, config.CACHE_DIR)
 
 
 def register(sub) -> None:
@@ -22,7 +27,8 @@ def register(sub) -> None:
     p.set_defaults(func=run)
 
 
-def tie_advance(ratings, home: str, away: str, history: list[Match]) -> tuple[dict[str, float], str]:
+def tie_advance(ratings, home: str, away: str, history: list[Match],
+                wbgt_fn=_default_wbgt) -> tuple[dict[str, float], str]:
     """To-advance probabilities for a knockout tie, venue-aware when possible.
 
     Knockout venues are NOT neutral for host nations: Mexico at Estadio Azteca gets
@@ -45,8 +51,9 @@ def tie_advance(ratings, home: str, away: str, history: list[Match]) -> tuple[di
     else:
         fixture = None
     if fixture is not None:
+        wbgt = wbgt_fn(fixture.venue, fixture.kickoff)
         ctx = build_context(fixture.home_team, fixture.away_team,
-                            fixture.match_date, fixture.venue, history)
+                            fixture.match_date, fixture.venue, history, wbgt_c=wbgt)
         p = price_fixture(ratings, fixture.home_team, fixture.away_team,
                           apply_home_adv=ctx.home_is_host, ctx=ctx)
         a = advance_probs(p)

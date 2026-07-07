@@ -7,6 +7,7 @@ import warnings
 from touchline import config
 
 from touchline.data import openfootball
+from touchline.data.weather import wbgt_for_fixture
 from touchline.edge.context import build_context
 from touchline.edge.edge import compute_edge
 from touchline.edge.model_lookup import model_prob
@@ -70,6 +71,10 @@ def run_price(
                       f"(possible alias gap in data/teams.py): {sorted(unknown)}",
                       UserWarning, stacklevel=2)
 
+    # Kickoff times (needed for the hourly WBGT heat estimate) live on the Match
+    # records, not the fixture tuples; join them back by (home, away, date).
+    kickoffs = {(m.home_team, m.away_team, m.match_date): m.kickoff for m in history}
+
     edges: list[tuple] = []
     for home, away, when, venue in fixtures:
         fx_quotes = [q for q in quotes if q.home == home and q.away == away]
@@ -77,7 +82,8 @@ def run_price(
             continue
         totals, handicaps = fixture_lines(quotes, home, away)
         scores = fixture_score_lines(quotes, home, away)
-        ctx = build_context(home, away, when, venue, history)
+        wbgt = wbgt_for_fixture(venue, kickoffs.get((home, away, when)), config.CACHE_DIR)
+        ctx = build_context(home, away, when, venue, history, wbgt_c=wbgt)
         lam_mult, mu_mult = fixture_multipliers(home, away, overlay)
         # Apply the rating's learned home advantage only when the nominal home team
         # is the venue's host nation. A host listed as the *away* team still gets its
