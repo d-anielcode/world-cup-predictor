@@ -42,8 +42,13 @@ def tie_advance(ratings, home: str, away: str, history: list[Match],
                   if m.venue and {m.home_team, m.away_team} == {home, away}]
     # Teams can have met before at some other venue (USA v Belgium: Salvador 2014) —
     # the tie we're pricing is the UPCOMING fixture if one exists, else the most
-    # recent played meeting (for grading a just-settled tie).
+    # recent played meeting (for grading a just-settled tie). Among upcoming, prefer
+    # World Cup fixtures: the intl feed also lists future non-WC dates for the same
+    # pair (a Nations League meeting must not shadow the WC quarterfinal's venue).
     unplayed = [m for m in candidates if not m.played]
+    wc_unplayed = [m for m in unplayed if (m.competition or "").startswith("World Cup")]
+    if wc_unplayed:
+        unplayed = wc_unplayed
     if unplayed:
         fixture = min(unplayed, key=lambda m: m.match_date)
     elif candidates:

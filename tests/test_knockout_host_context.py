@@ -65,3 +65,19 @@ def test_tie_advance_orientation_safe():
     b, _ = tie_advance(r, "England", "Mexico", history=_history_with_fixture())
     assert abs(a["Mexico"] - b["Mexico"]) < 1e-12
     assert abs(a["England"] - b["England"]) < 1e-12
+
+
+def test_tie_advance_prefers_world_cup_fixture_over_other_upcoming():
+    # The intl feed can carry a FUTURE non-WC meeting of the same pair (e.g. a
+    # Nations League date); the WC fixture must win even if the other is earlier.
+    r = _ratings()
+    history = [
+        Match(match_date=date(2026, 7, 2), home_team="Mexico", away_team="England",
+              home_goals=None, away_goals=None, competition="UEFA Nations League",
+              stage=None, venue="Wembley Stadium, London", played=False, source="t"),
+        Match(match_date=date(2026, 7, 5), home_team="Mexico", away_team="England",
+              home_goals=None, away_goals=None, competition="World Cup 2026",
+              stage="Round of 16", venue="Mexico City", played=False, source="t"),
+    ]
+    _, note = tie_advance(r, "Mexico", "England", history)
+    assert note == "Mexico City"
