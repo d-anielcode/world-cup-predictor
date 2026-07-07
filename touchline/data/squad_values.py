@@ -27,7 +27,13 @@ def blend_prior(elo: EloTable, values: dict[str, float], beta: float) -> EloTabl
     strength. log because squad values span two orders of magnitude (France ~1bn,
     Panama ~10m) while playing strength plainly doesn't. Teams without a value keep
     their Elo unchanged — missing data means no adjustment, never a made-up value.
-    beta=0 returns an equivalent table (legacy behavior)."""
+    beta=0 returns an equivalent table (legacy behavior).
+
+    VALIDATED 2026-07 — DO NOT wire into production: walk-forward over WC 2018 +
+    2022 + 2026 (232 matches, period-correct values per tournament) showed beta=0
+    is best pooled (Brier 0.5924 vs 0.5939 at beta=1) and beta>0 loses in 2022 AND
+    2026 (the no-lookahead tournament). Squad value adds nothing beyond Elo at the
+    prior level. Kept as a tested building block for any future richer approach."""
     if not values or beta == 0.0:
         return EloTable(dict(elo.by_norm))
     common = [t for t in values if _norm(t) in elo.by_norm]
