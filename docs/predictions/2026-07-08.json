@@ -1,0 +1,158 @@
+{
+  "as_of": "2026-07-08",
+  "note": "Round of 16 to-advance predictions. Ratings refit through R32; venue-aware pricing (host boost + altitude via build_context). Grade: did pick_team advance? 50/50 draw split.",
+  "games": [
+    {
+      "home": "France",
+      "away": "Morocco",
+      "close": "2026-08-06T20:00:00Z",
+      "stage": "R16",
+      "venue": "Boston (Foxborough)",
+      "verdict": "PICK France 63%",
+      "pick_side": "home",
+      "pick_team": "France",
+      "to_advance": {
+        "model": {
+          "home": 0.626,
+          "away": 0.374
+        },
+        "market": {
+          "home": 0.775,
+          "away": 0.225
+        }
+      },
+      "x1x2_model": {
+        "home": 0.458,
+        "draw": 0.321,
+        "away": 0.221
+      },
+      "x1x2_market": {
+        "home": 0.615,
+        "draw": 0.245,
+        "away": 0.145
+      },
+      "most_likely_score": "1-0",
+      "mls_prob": 0.167,
+      "totals_model": {
+        "o1.5": 0.578,
+        "o2.5": 0.3,
+        "o3.5": 0.128
+      },
+      "btts_model": 0.367
+    },
+    {
+      "home": "Spain",
+      "away": "Belgium",
+      "close": "2026-08-07T19:00:00Z",
+      "stage": "R16",
+      "venue": "Los Angeles (Inglewood)",
+      "verdict": "PICK Spain 66%",
+      "pick_side": "home",
+      "pick_team": "Spain",
+      "to_advance": {
+        "model": {
+          "home": 0.662,
+          "away": 0.338
+        },
+        "market": {
+          "home": 0.735,
+          "away": 0.265
+        }
+      },
+      "x1x2_model": {
+        "home": 0.544,
+        "draw": 0.252,
+        "away": 0.204
+      },
+      "x1x2_market": {
+        "home": 0.595,
+        "draw": 0.235,
+        "away": 0.165
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.12,
+      "totals_model": {
+        "o1.5": 0.756,
+        "o2.5": 0.503,
+        "o3.5": 0.283
+      },
+      "btts_model": 0.516
+    },
+    {
+      "home": "Norway",
+      "away": "England",
+      "close": "2026-08-08T21:00:00Z",
+      "stage": "R16",
+      "venue": "Miami (Miami Gardens)",
+      "verdict": "PICK England 63%",
+      "pick_side": "away",
+      "pick_team": "England",
+      "to_advance": {
+        "model": {
+          "home": 0.369,
+          "away": 0.631
+        },
+        "market": {
+          "home": 0.365,
+          "away": 0.645
+        }
+      },
+      "x1x2_model": {
+        "home": 0.221,
+        "draw": 0.257,
+        "away": 0.522
+      },
+      "x1x2_market": {
+        "home": 0.235,
+        "draw": 0.255,
+        "away": 0.515
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.123,
+      "totals_model": {
+        "o1.5": 0.754,
+        "o2.5": 0.501,
+        "o3.5": 0.281
+      },
+      "btts_model": 0.523
+    },
+    {
+      "home": "Argentina",
+      "away": "Switzerland",
+      "close": "2026-08-09T01:00:00Z",
+      "stage": "R16",
+      "venue": "Arena de S\u00e3o Paulo, S\u00e3o Paulo",
+      "verdict": "PICK Argentina 68%",
+      "pick_side": "home",
+      "pick_team": "Argentina",
+      "to_advance": {
+        "model": {
+          "home": 0.683,
+          "away": 0.317
+        },
+        "market": {
+          "home": 0.735,
+          "away": 0.275
+        }
+      },
+      "x1x2_model": {
+        "home": 0.548,
+        "draw": 0.271,
+        "away": 0.181
+      },
+      "x1x2_market": {
+        "home": 0.565,
+        "draw": 0.265,
+        "away": 0.175
+      },
+      "most_likely_score": "1-0",
+      "mls_prob": 0.145,
+      "totals_model": {
+        "o1.5": 0.68,
+        "o2.5": 0.408,
+        "o3.5": 0.204
+      },
+      "btts_model": 0.431
+    }
+  ]
+}

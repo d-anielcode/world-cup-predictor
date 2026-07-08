@@ -89,7 +89,8 @@
           "confidence": 0.6,
           "recommendation": "BUY"
         }
-      ]
+      ],
+      "buys": []
     },
     {
       "home": "Brazil",
@@ -178,7 +179,8 @@
           "confidence": 1.0,
           "recommendation": "BUY"
         }
-      ]
+      ],
+      "buys": []
     },
     {
       "home": "USA",
@@ -289,7 +291,8 @@
           "confidence": 1.0,
           "recommendation": "BUY"
         }
-      ]
+      ],
+      "buys": []
     },
     {
       "home": "Turkey",
@@ -356,7 +359,8 @@
           "confidence": 0.6,
           "recommendation": "BUY"
         }
-      ]
+      ],
+      "buys": []
     }
   ]
 }
