@@ -1,0 +1,79 @@
+{
+  "as_of": "2026-07-17",
+  "note": "Round of 16 to-advance predictions. Ratings refit through R32; venue-aware pricing (host boost + altitude via build_context). Grade: did pick_team advance? 50/50 draw split.",
+  "games": [
+    {
+      "home": "France",
+      "away": "England",
+      "close": "2026-08-15T21:00:00Z",
+      "stage": "R16",
+      "venue": "Miami (Miami Gardens)",
+      "verdict": "NO BET (top France 52%)",
+      "pick_side": null,
+      "pick_team": null,
+      "to_advance": {
+        "model": {
+          "home": 0.524,
+          "away": 0.476
+        },
+        "market": {
+          "home": 0.635,
+          "away": 0.365
+        }
+      },
+      "x1x2_model": {
+        "home": 0.378,
+        "draw": 0.301,
+        "away": 0.321
+      },
+      "x1x2_market": {
+        "home": 0.505,
+        "draw": 0.255,
+        "away": 0.245
+      },
+      "most_likely_score": "1-1",
+      "mls_prob": 0.141,
+      "totals_model": {
+        "o1.5": 0.671,
+        "o2.5": 0.397,
+        "o3.5": 0.195
+      },
+      "btts_model": 0.468
+    },
+    {
+      "home": "Spain",
+      "away": "Argentina",
+      "stage": "FINAL",
+      "venue": "New York/New Jersey (East Rutherford)",
+      "verdict": "NO BET (top Spain 53%)",
+      "pick_side": null,
+      "pick_team": null,
+      "to_advance": {
+        "model": {
+          "home": 0.533,
+          "away": 0.467
+        },
+        "market_outright": {
+          "Argentina": 0.416,
+          "Spain": 0.587
+        }
+      },
+      "x1x2_model": {
+        "home": 0.366,
+        "draw": 0.334,
+        "away": 0.3
+      },
+      "x1x2_market": {
+        "draw": 0.315,
+        "home": 0.425,
+        "away": 0.265
+      },
+      "most_likely_score": "0-0",
+      "mls_prob": 0.159,
+      "totals_model": {
+        "o2.5": 0.294
+      },
+      "btts_model": 0.381
+    }
+  ]
+}
